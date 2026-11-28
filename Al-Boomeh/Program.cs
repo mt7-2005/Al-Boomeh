@@ -11,14 +11,17 @@ using Al_BoomehDAL.Models;
 using Al_BoomehDAL.Seeding;
 using Al_BoomehServices;
 using Al_BoomehServices.Consumers;
+using Al_BoomehServices.FirebasePusher;
 using Al_BoomehServices.Interfaces;
 using Al_BoomehServices.Jobs;
 using Al_BoomehServices.Publishers;
 using Al_BoomehServices.Services;
 using Al_BoomehServices.Validators;
 using FirebaseAdmin;
+using FirebaseAdmin;
 using FluentValidation;
 using FluentValidation.AspNetCore;
+using Google.Apis.Auth.OAuth2;
 using Google.Apis.Auth.OAuth2;
 using Hangfire;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -36,8 +39,6 @@ using System.Net;
 using System.Text;
 using System.Threading.RateLimiting;
 using static Al_Boomeh.Controllers.OrdersController;
-using FirebaseAdmin;
-using Google.Apis.Auth.OAuth2;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -249,6 +250,7 @@ builder.Services.AddScoped<INotificationEngine, LogNotificationEngine>();
 builder.Services.AddScoped<IProcessedMessageService, ProcessedMessageService>();
 builder.Services.AddScoped<IOutBoxMessageService, OutBoxMessageService>();
 builder.Services.AddScoped<IOutBoxMessagesCleanUp, OutBoxMessageService>();
+builder.Services.AddScoped<IPushSender, FirebasePushSender>();
 
 builder.Services.AddSignalR();
 

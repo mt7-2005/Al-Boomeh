@@ -31,12 +31,12 @@ namespace Al_Boomeh.Controllers
 
         [HttpPost("unregister")]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult> Unregister([FromBody] string installationId)
+        public async Task<ActionResult> Unregister([FromBody] UnregisterDeviceDto devicesDto)
         {
-            if (string.IsNullOrEmpty(installationId))
+            if (string.IsNullOrEmpty(devicesDto.InstallationId))
                 return BadRequest(new { message = "Device data is required" });
 
-            await _devicesService.Unregister(installationId);
+            await _devicesService.Unregister(devicesDto);
             return Ok();
         }
     }

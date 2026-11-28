@@ -3,6 +3,7 @@ using Al_BoomehDAL.Interfaces;
 using Al_BoomehDAL.Models;
 using Al_BoomehServices.Dtos;
 using Al_BoomehServices.Interfaces;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
@@ -71,14 +72,14 @@ namespace Al_BoomehServices.Services
                 devicesDto.InstallationId);
             throw new Exception("Failed to register the device");
         }
-        public async Task Unregister(string installationId)
+        public async Task Unregister( UnregisterDeviceDto devicesDto)
         {
             if (!_user.UserId.HasValue)
             {
                 throw new InvalidOperationException("Current user does not have a valid UserId.");
             }
             var device=await _context.PushDevices
-                .Where(d=>d.InstallationId==installationId )
+                .Where(d=>d.InstallationId== devicesDto.InstallationId)
                 .FirstOrDefaultAsync();
             if (device == null)
             {
@@ -93,12 +94,12 @@ namespace Al_BoomehServices.Services
             if (rowEffected > 0)
             {
                 _logger.LogInformation("Device unregister successfully with FID {FID}",
-                    installationId);
+                    devicesDto.InstallationId);
                 await Task.CompletedTask;
                 return;
             }
             _logger.LogWarning("Device unregister failed with FID {FID}",
-               installationId);
+               devicesDto.InstallationId);
             throw new Exception("Failed to unregister  the device");
         }
     }

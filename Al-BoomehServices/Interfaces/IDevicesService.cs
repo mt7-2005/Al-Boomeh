@@ -1,4 +1,5 @@
 ﻿using Al_BoomehServices.Dtos;
+using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,6 +10,6 @@ namespace Al_BoomehServices.Interfaces
     public interface IDevicesService
     {
         Task Register(DevicesDto devicesDto);
-        Task Unregister(string installationId);
+        Task Unregister(UnregisterDeviceDto devicesDto);
     }
 }
