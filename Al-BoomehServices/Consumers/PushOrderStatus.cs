@@ -7,13 +7,15 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
+using System.Text;
 using System.Text.Json;
 
 namespace Al_BoomehServices.Consumers
 {
     public class PushOrderStatus : BackgroundService
     {
-        private const string QueueName = "order-status-changed";
+        private const string QueueName = "status-changed";
+        private const string ExchangeName = "order-status-changed";
 
         private const string RetryExchangeName = "order-status-changed.retry";
         private const string RetryQueueName = "order-status-changed.retry";
@@ -42,6 +44,7 @@ namespace Al_BoomehServices.Consumers
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
+
             var port = _config["urls"] ?? $"pid {Environment.ProcessId}";
             var channel = await _connection.CreateChannelAsync(cancellationToken: stoppingToken);
             _channel = channel;
@@ -53,6 +56,11 @@ namespace Al_BoomehServices.Consumers
             await channel.ExchangeDeclareAsync(
                 RetryExchangeName, ExchangeType.Direct, durable: true,
                 cancellationToken: stoppingToken);
+
+            await channel.ExchangeDeclareAsync(
+              ExchangeName, ExchangeType.Fanout, durable: true,
+              cancellationToken: stoppingToken);
+
 
             await channel.QueueDeclareAsync(
                 RetryQueueName, durable: true, exclusive: false, autoDelete: false,
@@ -68,6 +76,9 @@ namespace Al_BoomehServices.Consumers
                 RetryQueueName, RetryExchangeName, RetryRoutingKey,
                 cancellationToken: stoppingToken);
 
+
+            
+
             await channel.QueueDeclareAsync(
                 queue: QueueName,
                 durable: true,
@@ -80,6 +91,12 @@ namespace Al_BoomehServices.Consumers
                 },
                 cancellationToken: stoppingToken);
 
+            await channel.QueueBindAsync(
+                           queue: QueueName,
+                           exchange: ExchangeName,
+                           routingKey: string.Empty,
+                           cancellationToken: stoppingToken);
+
             await channel.BasicQosAsync(0, 1, global: false, cancellationToken: stoppingToken);
 
             var consumer = new AsyncEventingBasicConsumer(channel);
@@ -87,12 +104,29 @@ namespace Al_BoomehServices.Consumers
             {
                 try
                 {
+                    _logger.LogInformation("test test test");
+
                     var messageId = Guid.Parse(ea.BasicProperties.MessageId!);
+                    var order = JsonSerializer.Deserialize<OrderStatusChangedDto>(ea.Body.Span)
+                        ?? throw new InvalidOperationException("The message has no OrderChanged body.");
 
                     using var scope = _scopeFactory.CreateScope();
+                    var userService = scope.ServiceProvider.GetRequiredService<IUserService>();
+                    var user =await userService.GetUser(order.CustomerId);
+
+                    if(user==null) throw new InvalidOperationException("No user found.");
+
                     var processedMessages = scope.ServiceProvider.GetRequiredService<IPushSender>();
 
-                    processedMessages.SendToUserAsync()
+                    var text=new StringBuilder();
+                    text.Append("Order ");
+                    text.Append(order.OrderId.ToString());
+                    text.Append(" is now "+order.NewStatus.ToString());
+
+                    await processedMessages.SendToUserAsync(user.Id, "Order update", text.ToString());
+                    text.Clear();
+
+                    await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
 
                 }
                 catch (Exception ex)

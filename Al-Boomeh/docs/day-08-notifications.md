@@ -73,3 +73,43 @@ public async Task Register(DevicesDto devicesDto)
 ### 3. The status code that unregister returned in step 11:
 - is 403 Forbidden
 
+## Part 2 first push notification:
+### 1.lines that push.html wrote in step 8:
+Installation ID (FID): c1uGV5w64qeWxCZBTxePmR
+
+2:11:37 AM — Firebase gave this browser its FID
+2:11:38 AM — /api/devices/register returned 200
+### 2.SendToUserAsync method:
+```csharp
+public async Task  SendToUserAsync(Guid userId, string title, string body)
+{
+    
+
+    var devices = await _devicesService.LoadActiveDevices(userId);
+
+    if (devices==null ||devices.Count == 0)
+    {
+        _logger.LogInformation("User {UserId} has no active devices, skipping push", userId);
+        return;   
+    }
+
+    foreach (var device in devices)
+    {
+        try
+        {
+            await SendToDeviceAsync(device.InstallationId, title, body);
+
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Push to device {FID} failed", device.InstallationId);
+        }
+    }
+}
+```
+### 3.Why each one is right for its own job:
+In Day 8, we used a work queue because sending a notification through Firebase is a task that must happen only once. If each copy of the app had its own queue and we were running three copies, the user would receive three notifications for the same order.
+
+In Day 7, we used a separate queue for each copy of the app because each user is connected to one specific copy, and that user's connection exists only in that copy's memory. If we used a shared queue, the message would go to just one copy, chosen arbitrarily. It might go to Instance A while the user is connected to Instance B, so the user would receive nothing.
+### 4. Whose connection carries it:
+Our server never talks to the device directly. It sends the notification request to Firebase (FCM), and FCM delivers it over a persistent connection that the device's operating system keeps open, not our app. That is why the notification arrives even when the app is closed.

@@ -181,8 +181,10 @@ var factory = new ConnectionFactory
     Uri = new Uri(uri),
     ClientProvidedName = "al-boomeh"
 };
+builder.Services.AddHostedService<PushOrderStatus>();
 
 IConnection connection = await factory.CreateConnectionAsync();
+
 builder.Services.AddSingleton(connection);
 
 builder.Services.AddControllers();
@@ -251,7 +253,6 @@ builder.Services.AddScoped<IProcessedMessageService, ProcessedMessageService>();
 builder.Services.AddScoped<IOutBoxMessageService, OutBoxMessageService>();
 builder.Services.AddScoped<IOutBoxMessagesCleanUp, OutBoxMessageService>();
 builder.Services.AddScoped<IPushSender, FirebasePushSender>();
-
 builder.Services.AddSignalR();
 
 var serviceAccountPath = builder.Configuration["Firebase:ServiceAccountPath"]

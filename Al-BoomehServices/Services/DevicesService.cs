@@ -89,7 +89,7 @@ namespace Al_BoomehServices.Services
             {
                 throw new ForbiddenException("You don't have access to this device");
             }
-            device.IsActive = true;
+            device.IsActive = false;
             int rowEffected = await _context.SaveChangesAsync();
             if (rowEffected > 0)
             {
@@ -101,6 +101,19 @@ namespace Al_BoomehServices.Services
             _logger.LogWarning("Device unregister failed with FID {FID}",
                devicesDto.InstallationId);
             throw new Exception("Failed to unregister  the device");
+        }
+
+        public async Task<List<DevicesDto>?> LoadActiveDevices(Guid userId)
+        {
+            var devices=await _context.PushDevices
+                .Where(d=>d.UserId==userId.ToString()&&d.IsActive)
+                .Select(d=>new DevicesDto()
+                {
+                    InstallationId = d.InstallationId,
+                    Platform=(Platform)d.Platform
+                })
+                .ToListAsync();
+            return devices;
         }
     }
 }
