@@ -1,8 +1,10 @@
 ﻿using Al_BoomehDAL.Interfaces;
 using Al_BoomehDAL.Models;
 using Al_BoomehServices.Interfaces;
+using Al_BoomehServices.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
+using System;
 
 namespace Al_Boomeh.Hubs
 {
@@ -13,11 +15,15 @@ namespace Al_Boomeh.Hubs
         private readonly ICurrentUser _user;
         private readonly IOrderService _orderService;
         private readonly IUserService _userService;
-        public OrdersHub(ICurrentUser user, IOrderService orderService, IUserService userService)
+        private readonly AppCopy _copy;
+        private readonly IUserConnectionService _connectionService;
+        public OrdersHub(ICurrentUser user, IOrderService orderService, IUserService userService, AppCopy copy,IUserConnectionService connectionService)
         {
             _user = user;
             _orderService = orderService;
             _userService = userService;
+            _copy = copy;
+            _connectionService = connectionService;
         }
         public async Task WatchOrder(long orderId)
         {
@@ -77,6 +83,28 @@ namespace Al_Boomeh.Hubs
             {
                 throw new HubException("You may not watch this store.");
             }
+        }
+        public override async Task OnConnectedAsync()
+        {
+            var connection = new UserConnectionDto()
+            {
+                UserId=_user.UserId.ToString() ?? throw new InvalidOperationException("User not found"),
+                ConnectionId = Context.ConnectionId,
+                CopyName=_copy.Name
+            };
+
+            await _connectionService.AddUserConnection(connection);
+
+            await Groups.AddToGroupAsync(Context.ConnectionId, $"user-{connection.UserId}");
+
+            await base.OnConnectedAsync();
+        }
+
+        public override async Task OnDisconnectedAsync(Exception? exception)
+        {
+            await _connectionService.DeleteUserConnection(Context.ConnectionId);
+
+            await base.OnDisconnectedAsync(exception);
         }
     }
 }

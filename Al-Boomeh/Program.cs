@@ -253,6 +253,7 @@ builder.Services.AddScoped<IProcessedMessageService, ProcessedMessageService>();
 builder.Services.AddScoped<IOutBoxMessageService, OutBoxMessageService>();
 builder.Services.AddScoped<IOutBoxMessagesCleanUp, OutBoxMessageService>();
 builder.Services.AddScoped<IPushSender, FirebasePushSender>();
+builder.Services.AddScoped<IUserConnectionService, UserConnectionService>();
 builder.Services.AddSignalR();
 
 var serviceAccountPath = builder.Configuration["Firebase:ServiceAccountPath"]
@@ -264,6 +265,10 @@ FirebaseApp.Create(new AppOptions
 {
     Credential = serviceAccount.ToGoogleCredential()
 });
+
+var copyName = builder.Configuration["urls"] ?? "default";
+builder.Services.AddSingleton(new AppCopy(copyName));
+
 
 var app = builder.Build();
 

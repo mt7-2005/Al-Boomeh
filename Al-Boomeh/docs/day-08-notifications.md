@@ -113,3 +113,19 @@ In Day 8, we used a work queue because sending a notification through Firebase i
 In Day 7, we used a separate queue for each copy of the app because each user is connected to one specific copy, and that user's connection exists only in that copy's memory. If we used a shared queue, the message would go to just one copy, chosen arbitrarily. It might go to Instance A while the user is connected to Instance B, so the user would receive nothing.
 ### 4. Whose connection carries it:
 Our server never talks to the device directly. It sends the notification request to Firebase (FCM), and FCM delivers it over a persistent connection that the device's operating system keeps open, not our app. That is why the notification arrives even when the app is closed.
+
+
+## Part 3  Who is connected right now:
+
+### .1
+- 1	8f9c6f46-120d-4903-b804-f0474062c4a1	1A84xhxbp-jzovuoQ1eOBw	https://localhost:7027;http://localhost:5155	2026-12-17 01:08:38.6761830
+
+### .2
+ Customer A had **2 rows**.
+   Each tracker tab creates its own `HubConnection`, so SignalR calls
+   `OnConnectedAsync` once per tab. Both rows share the same `UserId`
+   and `CopyName`, but each has a different `ConnectionId`.
+   Both connections join the same `user-{id}` group, so a message sent
+   to that group reaches both tabs. When one tab closes, only its row is
+   deleted (by `ConnectionId`), so the user still counts as online while
+   any row remains.

@@ -63,6 +63,8 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<PushDevice> PushDevices { get; set; }
     public virtual DbSet<ProcessedMessage> ProcessedMessages { get; set; }
+
+    public virtual DbSet<UserConnection> UserConnections { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<RefreshToken>().Property(x => x.RowVersion).IsRowVersion();
