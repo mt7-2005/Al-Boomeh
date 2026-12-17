@@ -129,3 +129,40 @@ Our server never talks to the device directly. It sends the notification request
    to that group reaches both tabs. When one tab closes, only its row is
    deleted (by `ConnectionId`), so the user still counts as online while
    any row remains.
+
+## Part 4 The router:
+
+### 1.
+```csharp
+  public async Task NotifyAsync(string userId, NotificationKind kind, string title, string body)
+  {
+      if (await _connection.IsConnectedAsync(userId))
+      {
+          await _socketSender.SendToUserAsync(userId, title, body);
+      }
+      else
+      {
+          await _pushSender.SendToUserAsync(Guid.Parse(userId), title, body);
+      }
+  }
+  ```
+### 2.
+
+   Status: Delivered
+5:44:25 AM — connected
+5:44:25 AM — watching order 300056
+5:44:25 AM — loaded status OutForDelivery
+5:44:31 AM — order 300056 is now Delivered
+
+### 3.
+- 1. the socket , because it needs constant updates, and using push would cost a lot.
+
+- 2. the push , because there won't be any connection in the first place, so we'll use push to deliver the notifications.
+
+- 3. the push , keeping 50,000 connections open with a socket would be very expensive, because a socket costs for every connected user, every minute, even when nothing happens, while push only costs per message seny so we used push instead.
+
+- 4. the push , with a socket, the connection would stay open for long periods without any messages, which means a higher cost.
+
+- 5. the socket , The customer already sees the update on the open page through the socket.
+A push for the same update would be a duplicate: annoying for the customer
+and a cost with no benefit.

@@ -1,5 +1,6 @@
 ﻿using Al_BoomehDAL.Classes;
 using Al_BoomehServices.Interfaces;
+using Al_BoomehServices.Jobs;
 using Al_BoomehServices.Publishers;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -116,14 +117,14 @@ namespace Al_BoomehServices.Consumers
 
                     if(user==null) throw new InvalidOperationException("No user found.");
 
-                    var processedMessages = scope.ServiceProvider.GetRequiredService<IPushSender>();
+                    var processedMessages = scope.ServiceProvider.GetRequiredService<INotificationEngine>();
 
                     var text=new StringBuilder();
                     text.Append("Order ");
                     text.Append(order.OrderId.ToString());
                     text.Append(" is now "+order.NewStatus.ToString());
 
-                    await processedMessages.SendToUserAsync(user.Id, "Order update", text.ToString());
+                    await processedMessages.NotifyAsync(user.Id.ToString(), NotificationKind.OrderUpdate, "Order update", text.ToString());
                     text.Clear();
 
                     await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);

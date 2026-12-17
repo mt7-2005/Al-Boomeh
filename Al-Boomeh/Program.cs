@@ -248,12 +248,14 @@ builder.Services.AddHostedService<SavingAnalytics>();
 builder.Services.AddHostedService<ConfirmationWorker>();
 builder.Services.AddHostedService<OutBoxRelay>();
 builder.Services.AddHostedService<OrderPushConsumer>();
-builder.Services.AddScoped<INotificationEngine, LogNotificationEngine>();
+builder.Services.AddScoped<INotificationEngine, NotificationEngine>();
 builder.Services.AddScoped<IProcessedMessageService, ProcessedMessageService>();
 builder.Services.AddScoped<IOutBoxMessageService, OutBoxMessageService>();
 builder.Services.AddScoped<IOutBoxMessagesCleanUp, OutBoxMessageService>();
 builder.Services.AddScoped<IPushSender, FirebasePushSender>();
 builder.Services.AddScoped<IUserConnectionService, UserConnectionService>();
+builder.Services.AddScoped<IConnectionStore, UserConnectionService>();
+builder.Services.AddScoped<ISocketSender, SignalRSocketSender>();
 builder.Services.AddSignalR();
 
 var serviceAccountPath = builder.Configuration["Firebase:ServiceAccountPath"]

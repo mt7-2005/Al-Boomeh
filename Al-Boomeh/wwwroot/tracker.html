@@ -77,6 +77,10 @@
                 write('new order ' + message.orderId);
             });
 
+            connection.on('Notification', message => {
+                write('notification: ' + message.title + ' — ' + message.body);
+            });
+
             connection.onreconnecting(() => write('connection lost, trying again every 5 seconds'));
 
             connection.onreconnected(async () => {

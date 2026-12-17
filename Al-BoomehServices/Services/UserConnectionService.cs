@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace Al_BoomehServices.Services
 {
-    public class UserConnectionService: IUserConnectionService
+    public class UserConnectionService: IUserConnectionService, IConnectionStore
     {
         private readonly AppDbContext _context;
         private readonly ILogger<UserConnectionService> _logger;
@@ -41,6 +41,12 @@ namespace Al_BoomehServices.Services
             await _context.UserConnections
                 .Where(c => c.ConnectionId == connectionId)
                 .ExecuteDeleteAsync();
+        }
+        public async Task<bool> IsConnectedAsync(string userId)
+        {
+            return await _context.UserConnections
+                .Where (c => c.UserId == userId)
+                .AnyAsync();
         }
     }
 }
