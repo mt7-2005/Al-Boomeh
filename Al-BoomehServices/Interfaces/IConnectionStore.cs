@@ -6,8 +6,15 @@ using System.Threading.Tasks;
 
 namespace Al_BoomehServices.Interfaces
 {
+    public enum ConnectionState
+    {
+        Connected,
+        Unsure,
+        NotConnected
+    }
+
     public interface IConnectionStore
     {
-        Task<bool> IsConnectedAsync(string userId);
+        Task<ConnectionState> GetStateAsync(string userId);
     }
 }

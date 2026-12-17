@@ -256,6 +256,7 @@ builder.Services.AddScoped<IPushSender, FirebasePushSender>();
 builder.Services.AddScoped<IUserConnectionService, UserConnectionService>();
 builder.Services.AddScoped<IConnectionStore, UserConnectionService>();
 builder.Services.AddScoped<ISocketSender, SignalRSocketSender>();
+builder.Services.AddHostedService<ConnectionHeartbeat>();
 builder.Services.AddSignalR();
 
 var serviceAccountPath = builder.Configuration["Firebase:ServiceAccountPath"]
@@ -273,6 +274,17 @@ builder.Services.AddSingleton(new AppCopy(copyName));
 
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var appCopy = scope.ServiceProvider.GetRequiredService<AppCopy>();
+
+    await context.UserConnections
+        .Where(c => c.CopyName == appCopy.Name)
+        .ExecuteDeleteAsync();
+}
+
 
 app.UseMiddleware<GlobalExceptionMiddleware>();
 app.UseMiddleware<RequestLoggingMiddleware>();

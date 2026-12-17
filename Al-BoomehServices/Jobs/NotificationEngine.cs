@@ -31,13 +31,19 @@ namespace Al_BoomehServices.Jobs
         }
         public async Task NotifyAsync(string userId, NotificationKind kind, string title, string body)
         {
-            if (await _connection.IsConnectedAsync(userId))
+            var state = await _connection.GetStateAsync(userId);
+
+            switch (state)
             {
-                await _socketSender.SendToUserAsync(userId, title, body);
-            }
-            else
-            {
-                await _pushSender.SendToUserAsync(Guid.Parse(userId), title, body);
+                case ConnectionState.Connected:
+                    await _socketSender.SendToUserAsync(userId, title, body); break;
+                case ConnectionState.NotConnected:
+                    await _pushSender.SendToUserAsync(Guid.Parse(userId), title, body); break;
+                case ConnectionState.Unsure:
+                    await _pushSender.SendToUserAsync(Guid.Parse(userId), title, body);
+                    await _socketSender.SendToUserAsync(userId, title, body);
+                    break;
+
             }
         }
 

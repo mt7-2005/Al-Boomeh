@@ -166,3 +166,59 @@ Our server never talks to the device directly. It sends the notification request
 - 5. the socket , The customer already sees the update on the open page through the socket.
 A push for the same update would be a duplicate: annoying for the customer
 and a cost with no benefit.
+
+## Part 5 When the list of connections is wrong:
+
+### 1.
+5	8f9c6f46-120d-4903-b804-f0474062c4a1	4whsypg9VODJet8Y-LJ9HQ	https://localhost:7027;http://localhost:5155	2026-12-17 03:21:46.1607967
+
+### 2. 
+Before the fix, customer A received nothing after the app was restarted. After the fix, customer A received a pop-up with the new order status.
+
+### 3. 
+```csharp
+  case ConnectionState.Unsure:
+      await _pushSender.SendToUserAsync(Guid.Parse(userId), title, body);
+      await _socketSender.SendToUserAsync(userId, title, body);
+      break;
+    ```
+    ```csharp
+    public async Task<ConnectionState> GetStateAsync(string userId)
+{
+
+    var now = DateTime.UtcNow;
+    var from = now.AddMinutes(-2);    
+    var to = now.AddSeconds(-45);
+
+    var connection =await _context.UserConnections
+        .Where(c=>c.UserId==userId)
+        .FirstOrDefaultAsync();
+
+    if (connection == null) return ConnectionState.NotConnected;
+
+    if (connection.LastSeenAtUtc > from && connection.LastSeenAtUtc <= to )
+    {
+        return ConnectionState.Unsure;
+    }
+
+    return ConnectionState.Connected;
+}
+```
+### 4.
+In the Unsure case, the customer can accept getting a notification while the order page is open, so I chose to send both, to make sure the notification is not lost. Also, if we chose the first option, the customer might get upset because they wouldn't know the driver had arrived. With the second option, they might think something is wrong with the app, because a notification arrives but the page doesn't update.
+
+### 5.
+The state depends on the age of the newest `LastSeenAtUtc`. When the copy
+dies, that age is between 0 and 30 seconds, because the last heartbeat
+happened somewhere in the last 30 seconds.
+
+- **Connected:** from the crash until 15–45 seconds after it
+  (45 s if the copy died right after a heartbeat, 15 s if it died just
+  before the next one).
+- **Unsure:** always 75 seconds long (120 − 45). It starts 15–45 seconds
+  after the crash and ends 90–120 seconds after it.
+- **NotConnected:** from 90–120 seconds after the crash, until the customer
+  opens the page again and connects to a live copy, which adds a new fresh row.
+
+The old row stays in the table, because `OnDisconnectedAsync` never ran,
+but the router ignores it once it is older than 2 minutes.

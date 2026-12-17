@@ -42,11 +42,25 @@ namespace Al_BoomehServices.Services
                 .Where(c => c.ConnectionId == connectionId)
                 .ExecuteDeleteAsync();
         }
-        public async Task<bool> IsConnectedAsync(string userId)
+        public async Task<ConnectionState> GetStateAsync(string userId)
         {
-            return await _context.UserConnections
-                .Where (c => c.UserId == userId)
-                .AnyAsync();
+
+            var now = DateTime.UtcNow;
+            var from = now.AddMinutes(-2);    
+            var to = now.AddSeconds(-45);
+
+            var connection =await _context.UserConnections
+                .Where(c=>c.UserId==userId)
+                .FirstOrDefaultAsync();
+
+            if (connection == null) return ConnectionState.NotConnected;
+
+            if (connection.LastSeenAtUtc > from && connection.LastSeenAtUtc <= to )
+            {
+                return ConnectionState.Unsure;
+            }
+
+            return ConnectionState.Connected;
         }
     }
 }
