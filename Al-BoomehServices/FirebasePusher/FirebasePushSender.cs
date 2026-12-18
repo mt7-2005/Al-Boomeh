@@ -10,14 +10,14 @@ using Microsoft.Extensions.Logging;
 
 namespace Al_BoomehServices.FirebasePusher
 {
-    public class FirebasePushSender: IPushSender
+    public class FirebasePushSender : IPushSender
     {
         private readonly IDevicesService _devicesService;
         private readonly ILogger<FirebasePushSender> _logger;
         public FirebasePushSender(IDevicesService devicesService, ILogger<FirebasePushSender> logger)
         {
-            _devicesService= devicesService;
-            _logger= logger;
+            _devicesService = devicesService;
+            _logger = logger;
         }
         //sends one push to one FID.
         public async Task SendToDeviceAsync(string installationId, string title, string body)
@@ -36,16 +36,16 @@ namespace Al_BoomehServices.FirebasePusher
 
         }
         // loads every active device of the user, and calls SendToDeviceAsync for each one.
-        public async Task  SendToUserAsync(Guid userId, string title, string body)
+        public async Task SendToUserAsync(Guid userId, string title, string body)
         {
-            
+
 
             var devices = await _devicesService.LoadActiveDevices(userId);
 
-            if (devices==null ||devices.Count == 0)
+            if (devices == null || devices.Count == 0)
             {
                 _logger.LogInformation("User {UserId} has no active devices, skipping push", userId);
-                return;   
+                return;
             }
 
             foreach (var device in devices)
@@ -54,6 +54,11 @@ namespace Al_BoomehServices.FirebasePusher
                 {
                     await SendToDeviceAsync(device.InstallationId, title, body);
 
+                }
+                catch (FirebaseMessagingException ex)
+                                 when (ex.MessagingErrorCode == MessagingErrorCode.Unregistered)
+                {
+                   await _devicesService.Unregister(new Dtos.UnregisterDeviceDto { InstallationId = device.InstallationId });
                 }
                 catch (Exception ex)
                 {

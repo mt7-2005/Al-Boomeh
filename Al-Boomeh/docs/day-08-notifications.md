@@ -242,3 +242,34 @@ In step 4, the notifications arrived more than once, which was annoying. In step
 
 ### 3.
 The difference is that "exactly once" means the message arrives once in every case and is never repeated. "We never decide to send twice" means our code never chooses to send it twice, but it can still arrive twice because of the service provider.
+
+## Part 7  Devices that are gone forever:
+
+### 1.
+**Error:** `FirebaseMessagingException` with
+`MessagingErrorCode == MessagingErrorCode.Unregistered`
+(the FCM error `UNREGISTERED`, HTTP 404).
+
+**Page:** https://firebase.google.com/docs/cloud-messaging/error-codes
+
+### 2.
+```csharp
+ catch (FirebaseMessagingException ex)
+                  when (ex.MessagingErrorCode == MessagingErrorCode.Unregistered)
+ {
+    await _devicesService.Unregister(new Dtos.UnregisterDeviceDto { InstallationId = device.InstallationId });
+ }
+ ```
+ ### 3.
+ 
+6	8f9c6f46-120d-4903-b804-f0474062c4a1	c1uGV5w64qeWxCZBTxePmR	0	2026-12-18 02:08:58.6080154	1	2026-12-14 22:18:39.8534618	2026-12-18 02:08:58.6080521	0	NULL
+
+6	8f9c6f46-120d-4903-b804-f0474062c4a1	c1uGV5w64qeWxCZBTxePmR	0	2026-12-18 02:10:18.3704027	1	2026-12-14 22:18:39.8534618	2026-12-18 02:10:18.3704551	0	NULL
+
+### 4.
+- **Permanent treated as temporary:** we keep retrying a dead FID that will
+  never work. This wastes time and resources, can block the queue, and dead
+  FIDs pile up in the database.
+- **Temporary treated as permanent:** during a short Firebase outage, we delete
+  FIDs that were still valid. Many customers stop getting notifications at
+  once, with no error, until they open the app again.
