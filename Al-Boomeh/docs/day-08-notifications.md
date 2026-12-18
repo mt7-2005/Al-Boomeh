@@ -15,7 +15,7 @@ Changes not staged for commit:
 no changes added to commit (use "git add" and/or "git commit -a")
 ``
 ### 3. To delete the key of a service account:
-- Open the servie account in the project settings then open the link `MeManage service account permissions` then select the file key and click on the delete button
+- Open the service account in Project settings, then open the link `Manage service account permissions`. Select the key, and click the delete button.
 
 ## Part 1:
 
@@ -253,11 +253,15 @@ The difference is that "exactly once" means the message arrives once in every ca
  catch (FirebaseMessagingException ex)
                   when (ex.MessagingErrorCode == MessagingErrorCode.Unregistered)
  {
-    await _devicesService.Unregister(new Dtos.UnregisterDeviceDto { InstallationId = device.InstallationId });
+    await _devicesService.DeactivateAsync(device.InstallationId);
  }
  ```
- ### 3.
- 
+
+`DeactivateAsync` has no user check, because it runs inside the consumer, where there is no logged-in user. The `Unregister` endpoint keeps its owner check.
+### 3.
+
+These rows are from before the fix. At that time the consumer called `Unregister`, which needs a logged-in user, so it failed. The fix is `DeactivateAsync` above.
+
 6	8f9c6f46-120d-4903-b804-f0474062c4a1	c1uGV5w64qeWxCZBTxePmR	0	2026-12-18 02:08:58.6080154	1	2026-12-14 22:18:39.8534618	2026-12-18 02:08:58.6080521	0	NULL
 
 6	8f9c6f46-120d-4903-b804-f0474062c4a1	c1uGV5w64qeWxCZBTxePmR	0	2026-12-18 02:10:18.3704027	0	2026-12-14 22:18:39.8534618	2026-12-18 02:10:18.3704551	0	NULL
