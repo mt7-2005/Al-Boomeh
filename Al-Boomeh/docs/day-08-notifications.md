@@ -327,3 +327,56 @@ Customer B: Asia/Amman. Their local time was 17:42, which is outside quiet hours
 ### 3.
 Asia/Amman: 20:00 UTC + 3 = 23:00 local → 23:00 ≥ 22:00 → quiet hours, yes
 Europe/London: 20:00 UTC + 0 = 20:00 local (winter, GMT) → not ≥ 22:00 and not < 08:00 → quiet hours, no
+
+## Part 9 :
+
+### 1.
+1. You never know that it arrived
+
+What the customer sees: Nothing. The push never arrives, and the customer does not know they missed it. Our server also thinks it was delivered, because Firebase said "sent".
+What our app does to stay correct: When the customer opens the order page, the app loads the order status from the server's database, not from the push. So if the push is lost, the status is still correct.
+
+2. It can come late
+
+What the customer sees: An old message. For example, the order page already says "Preparing", and then a push arrives saying "Your order was accepted". This can confuse the customer.
+What our app does to stay correct: The order page does not change because of the push. It always loads the status from the server. If the customer taps the late push, it opens the order page, which shows the real, current status.
+
+3. The person can turn it off
+
+What the customer sees: No pushes at all. This is the customer's choice. Our server is never told, so it keeps sending, and Firebase still says "sent".
+What our app does to stay correct: Nothing depends on the push. When the customer opens the app, the order page loads the current status from the server, so they still see the truth.
+
+4. Your Chrome test does not prove the phone case
+
+What the customer sees: Chrome was running during my test, so the push arrived. On a real phone the app can be fully closed, and the push may arrive late or not at all. The customer may get nothing.
+What our app does to stay correct: We do not trust the Chrome test alone; we must test on a real phone with the app fully closed. And even if the push does not arrive, the order page still loads the real status from the server when the customer opens the app.
+
+### 2.
+1. What does OneSignal do that Firebase does not?
+
+Firebase only delivers the push. My code does everything else.
+
+OneSignal delivers the push too, and it also:
+
+Saves users and their devices for me.
+Sends to groups of users.
+Sends at the right time in each user's time zone.
+Sends email and SMS, not only push.
+Gives the marketing team a dashboard to send messages without a developer.
+
+2.   Which tables would I not need?
+The PushDevice table. It only exists to link device tokens to users. OneSignal stores each user's devices for me, so I would not need it.
+
+3. 3. If I had to leave OneSignal in one week, what would I rebuild?
+
+The quiet hours check.
+The device table, then fill it with data exported from the OneSignal dashboard.
+The MarketingAllowed and TimeZoneId fields on the customer, because OneSignal kept them as tags.
+A marketing endpoint, and tell the team to use it instead of the OneSignal dashboard.
+Ask customers to update the app, so their phones register with Firebase.
+
+The code can be done in a week. The hard part is number 5: I cannot control when customers update the app, and some exported tokens will not work until they do.
+
+## The hardest thing today
+
+Part 2 was the hardest. I had to trace the code more than once and check the consumer carefully, because the whole task was built on it. If I misunderstood how the consumer worked, everything after it would be wrong.
