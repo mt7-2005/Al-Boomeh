@@ -58,7 +58,7 @@ namespace Al_BoomehServices.FirebasePusher
                 catch (FirebaseMessagingException ex)
                                  when (ex.MessagingErrorCode == MessagingErrorCode.Unregistered)
                 {
-                   await _devicesService.Unregister(new Dtos.UnregisterDeviceDto { InstallationId = device.InstallationId });
+                    await _devicesService.DeactivateAsync(device.InstallationId);
                 }
                 catch (Exception ex)
                 {

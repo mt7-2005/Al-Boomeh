@@ -115,5 +115,17 @@ namespace Al_BoomehServices.Services
                 .ToListAsync();
             return devices;
         }
+        public async Task DeactivateAsync(string installationId)
+        {
+            var device = await _context.PushDevices
+                .FirstOrDefaultAsync(d => d.InstallationId == installationId);
+
+            if (device is null || !device.IsActive) return;
+
+            device.IsActive = false;
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Device {FID} deactivated: Firebase says it is unregistered", installationId);
+        }
     }
 }

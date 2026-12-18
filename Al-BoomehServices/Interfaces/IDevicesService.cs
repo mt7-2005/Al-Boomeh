@@ -12,5 +12,6 @@ namespace Al_BoomehServices.Interfaces
         Task Register(DevicesDto devicesDto);
         Task Unregister(UnregisterDeviceDto devicesDto);
         Task<List<DevicesDto>?> LoadActiveDevices(Guid userId);
+        Task DeactivateAsync(string installationId);
     }
 }

@@ -44,23 +44,20 @@ namespace Al_BoomehServices.Services
         }
         public async Task<ConnectionState> GetStateAsync(string userId)
         {
-
-            var now = DateTime.UtcNow;
-            var from = now.AddMinutes(-2);    
-            var to = now.AddSeconds(-45);
-
-            var connection =await _context.UserConnections
-                .Where(c=>c.UserId==userId)
+            var newestSeen = await _context.UserConnections
+                .Where(c => c.UserId == userId)
+                .OrderByDescending(c => c.LastSeenAtUtc)
+                .Select(c => (DateTime?)c.LastSeenAtUtc)
                 .FirstOrDefaultAsync();
 
-            if (connection == null) return ConnectionState.NotConnected;
+            if (newestSeen is null) return ConnectionState.NotConnected;
 
-            if (connection.LastSeenAtUtc > from && connection.LastSeenAtUtc <= to )
-            {
-                return ConnectionState.Unsure;
-            }
+            var age = DateTime.UtcNow - newestSeen.Value;
 
-            return ConnectionState.Connected;
+            if (age < TimeSpan.FromSeconds(45)) return ConnectionState.Connected;
+            if (age < TimeSpan.FromMinutes(2)) return ConnectionState.Unsure;
+
+            return ConnectionState.NotConnected;
         }
     }
 }

@@ -17,8 +17,8 @@ namespace Al_Boomeh.Hubs
         public async Task SendToUserAsync(string userId, string title, string body)
         {
             await _hub.Clients
-              .Group($"user-{userId}")
-              .SendAsync(title, body);
+                .Group($"user-{userId}")
+                .SendAsync("Notification", new { Title = title, Body = body });
         }
     }
 }

@@ -1,9 +1,8 @@
 ## Part 0:
 
 ### 1. The file key location and the line in .gitignore that keeps it out of git.
-- It in the Al-BoomehAPI project next to Program.cs
-- The line is in Sensitive configuration section 
-
+- The key file is in the Al-Boomeh API project folder, next to Program.cs.
+- The line in .gitignore is: `firebase-service-account.json`
 ### 2. The output from git status :
 ``
 λ git status
@@ -161,7 +160,7 @@ Our server never talks to the device directly. It sends the notification request
 
 - 3. the push , keeping 50,000 connections open with a socket would be very expensive, because a socket costs for every connected user, every minute, even when nothing happens, while push only costs per message seny so we used push instead.
 
-- 4. the push , with a socket, the connection would stay open for long periods without any messages, which means a higher cost.
+- 4. the socket, because the Partner's screen is open all day and needs every new order at once. It is a few users who need updates all the time, which is what a socket is for. A push would show a pop-up, but it would not update the screen.
 
 - 5. the socket , The customer already sees the update on the open page through the socket.
 A push for the same update would be a duplicate: annoying for the customer
@@ -185,23 +184,20 @@ Before the fix, customer A received nothing after the app was restarted. After t
     ```csharp
     public async Task<ConnectionState> GetStateAsync(string userId)
 {
-
-    var now = DateTime.UtcNow;
-    var from = now.AddMinutes(-2);    
-    var to = now.AddSeconds(-45);
-
-    var connection =await _context.UserConnections
-        .Where(c=>c.UserId==userId)
+    var newestSeen = await _context.UserConnections
+        .Where(c => c.UserId == userId)
+        .OrderByDescending(c => c.LastSeenAtUtc)
+        .Select(c => (DateTime?)c.LastSeenAtUtc)
         .FirstOrDefaultAsync();
 
-    if (connection == null) return ConnectionState.NotConnected;
+    if (newestSeen is null) return ConnectionState.NotConnected;
 
-    if (connection.LastSeenAtUtc > from && connection.LastSeenAtUtc <= to )
-    {
-        return ConnectionState.Unsure;
-    }
+    var age = DateTime.UtcNow - newestSeen.Value;
 
-    return ConnectionState.Connected;
+    if (age < TimeSpan.FromSeconds(45)) return ConnectionState.Connected;
+    if (age < TimeSpan.FromMinutes(2)) return ConnectionState.Unsure;
+
+    return ConnectionState.NotConnected;
 }
 ```
 ### 4.
@@ -264,7 +260,7 @@ The difference is that "exactly once" means the message arrives once in every ca
  
 6	8f9c6f46-120d-4903-b804-f0474062c4a1	c1uGV5w64qeWxCZBTxePmR	0	2026-12-18 02:08:58.6080154	1	2026-12-14 22:18:39.8534618	2026-12-18 02:08:58.6080521	0	NULL
 
-6	8f9c6f46-120d-4903-b804-f0474062c4a1	c1uGV5w64qeWxCZBTxePmR	0	2026-12-18 02:10:18.3704027	1	2026-12-14 22:18:39.8534618	2026-12-18 02:10:18.3704551	0	NULL
+6	8f9c6f46-120d-4903-b804-f0474062c4a1	c1uGV5w64qeWxCZBTxePmR	0	2026-12-18 02:10:18.3704027	0	2026-12-14 22:18:39.8534618	2026-12-18 02:10:18.3704551	0	NULL
 
 ### 4.
 - **Permanent treated as temporary:** we keep retrying a dead FID that will
