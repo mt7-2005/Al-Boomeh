@@ -6,6 +6,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using NetTopologySuite.IO;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using System.Text;
@@ -18,6 +19,9 @@ namespace Al_BoomehServices.Consumers
         private const string QueueName = "status-changed";
         private const string ExchangeName = "order-status-changed";
 
+        private const string ConsumerName = "push-status";
+
+
         private const string RetryExchangeName = "order-status-changed.retry";
         private const string RetryQueueName = "order-status-changed.retry";
         private const string RetryRoutingKey = "retry";
@@ -25,7 +29,7 @@ namespace Al_BoomehServices.Consumers
 
         private const string DlqName = "order-status-changed.dlq";
         private const int MaxAttempts = 3;
-
+       
         private readonly IConnection _connection;
         private readonly IConfiguration _config;
         private readonly ILogger<PushOrderStatus> _logger;
@@ -78,7 +82,7 @@ namespace Al_BoomehServices.Consumers
                 cancellationToken: stoppingToken);
 
 
-            
+
 
             await channel.QueueDeclareAsync(
                 queue: QueueName,
@@ -105,27 +109,34 @@ namespace Al_BoomehServices.Consumers
             {
                 try
                 {
-                    _logger.LogInformation("test test test");
 
                     var messageId = Guid.Parse(ea.BasicProperties.MessageId!);
                     var order = JsonSerializer.Deserialize<OrderStatusChangedDto>(ea.Body.Span)
                         ?? throw new InvalidOperationException("The message has no OrderChanged body.");
 
+
+
                     using var scope = _scopeFactory.CreateScope();
+                    var processedMessages = scope.ServiceProvider.GetRequiredService<IProcessedMessageService>();
+
+                    if (await processedMessages.IsMessageExist(messageId, ConsumerName))
+                    {
+                        await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
+                        return;
+                    }
+
                     var userService = scope.ServiceProvider.GetRequiredService<IUserService>();
-                    var user =await userService.GetUser(order.CustomerId);
+                    var user = await userService.GetUser(order.CustomerId);
 
-                    if(user==null) throw new InvalidOperationException("No user found.");
+                    if (user == null) throw new InvalidOperationException("No user found.");
 
-                    var processedMessages = scope.ServiceProvider.GetRequiredService<INotificationEngine>();
+                    var notificationEngine = scope.ServiceProvider.GetRequiredService<INotificationEngine>();
 
-                    var text=new StringBuilder();
-                    text.Append("Order ");
-                    text.Append(order.OrderId.ToString());
-                    text.Append(" is now "+order.NewStatus.ToString());
+                    var text = $"Order {order.OrderId} is now {order.NewStatus}";
 
-                    await processedMessages.NotifyAsync(user.Id.ToString(), NotificationKind.OrderUpdate, "Order update", text.ToString());
-                    text.Clear();
+                    await notificationEngine.NotifyAsync(user.Id.ToString(), NotificationKind.OrderUpdate, "Order update", text);
+
+                    await processedMessages.TryAdd(messageId, ConsumerName);
 
                     await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
 

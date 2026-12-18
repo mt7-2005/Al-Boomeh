@@ -33,7 +33,12 @@ namespace Al_BoomehServices.Services
                 return false;
             }
         }
-
+        public async Task<bool> IsMessageExist(Guid messageId,string consumer)
+        {
+            return await _context.ProcessedMessages.
+                Where(m => m.MessageId == messageId && m.Consumer==consumer)
+                .AnyAsync();
+        }
         public async Task Remove(Guid messageId, string consumer)
         {
             var processedMessage = await _context.ProcessedMessages

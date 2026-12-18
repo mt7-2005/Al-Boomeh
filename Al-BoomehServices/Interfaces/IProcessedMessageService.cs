@@ -10,5 +10,6 @@ namespace Al_BoomehServices.Interfaces
     {
         Task<bool> TryAdd(Guid messageId, string consumer);
         Task Remove(Guid messageId, string consumer);
+        Task<bool> IsMessageExist(Guid messageId, string consumer);
     }
 }

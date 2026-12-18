@@ -222,3 +222,23 @@ happened somewhere in the last 30 seconds.
 
 The old row stays in the table, because `OnDisconnectedAsync` never ran,
 but the router ignores it once it is older than 2 minutes.
+
+## Part 6 Never send the same notification twice:
+
+### 1. 
+In step 4, the notifications arrived more than once, which was annoying. In step 7, the notification arrived only once.
+
+### 2.
+- **Notify first, save second:** if the app dies in between, the message
+  comes back and the customer gets the notification twice. This is a small
+  annoyance, and the customer can forgive it.
+
+- **Save first, notify second:** if the app dies in between, the row says the
+  message was handled, so the notification is never sent. It is lost.
+
+- **I keep notify first, save second,** because a duplicate is better than
+  a lost notification.
+
+
+### 3.
+The difference is that "exactly once" means the message arrives once in every case and is never repeated. "We never decide to send twice" means our code never chooses to send it twice, but it can still arrive twice because of the service provider.
