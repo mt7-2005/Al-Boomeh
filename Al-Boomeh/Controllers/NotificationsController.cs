@@ -1,5 +1,6 @@
 ﻿using Al_BoomehServices.Dtos;
 using Al_BoomehServices.Interfaces;
+using Al_BoomehServices.Jobs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -12,9 +13,11 @@ namespace Al_Boomeh.Controllers
     public class NotificationsController : ControllerBase
     {
         private readonly IPushSender _sender;
-        public NotificationsController(IPushSender sender)
+        private readonly INotificationEngine _notification;
+        public NotificationsController(IPushSender sender, INotificationEngine notification)
         {
             _sender = sender;
+            _notification = notification;
         }
 
         [Authorize(Roles = "Admin")]
@@ -32,5 +35,18 @@ namespace Al_Boomeh.Controllers
             }
             return Ok(deviceDto);
         }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost("marketing")]
+
+        public async Task<ActionResult> SentMarketingNotifications([FromBody] MarketingNotificationDto notificationDto)
+        {
+            
+            await _notification.NotifyAsync(notificationDto.UserId, NotificationKind.Marketing,notificationDto.Title, notificationDto.Body);
+
+            return Accepted();
+
+        }
+
     }
 }

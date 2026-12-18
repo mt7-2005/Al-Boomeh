@@ -14,15 +14,15 @@ namespace Al_BoomehDAL.Classes
     }
     public enum enCustomerStatus
     {
-        Active=1,
-        Blocked=2
+        Active = 1,
+        Blocked = 2
     }
-    public class CustomerService: ICustomerService
+    public class CustomerService : ICustomerService
     {
         private readonly AppDbContext _context;
         private readonly ILogger<CustomerService> _logger;
         private readonly IAuditScope _auditScope;
-        public CustomerService(AppDbContext context,ILogger<CustomerService> logger, IAuditScope auditScope)
+        public CustomerService(AppDbContext context, ILogger<CustomerService> logger, IAuditScope auditScope)
         {
             _auditScope = auditScope;
             _logger = logger;
@@ -38,7 +38,7 @@ namespace Al_BoomehDAL.Classes
         {
             var customer = new Customer
             {
-                ImagePath=dto.ImagePath,
+                ImagePath = dto.ImagePath,
                 FirstName = dto.FirstName,
                 LastName = dto.LastName,
                 Email = dto.Email,
@@ -68,38 +68,38 @@ namespace Al_BoomehDAL.Classes
                     Phone = c.Phone,
                     DateOfBirth = c.DateOfBirth.ToDateTime(TimeOnly.MinValue),
                     Gender = (enGender)c.Gender,
-                    Status=(enCustomerStatus)c.CustomerStatus,
-                   
+                    Status = (enCustomerStatus)c.CustomerStatus,
+
                 })
                 .FirstOrDefaultAsync();
 
             return customer;
         }
-        public async Task<List<ResponseCustomerDTO>> GetAllCustomers(int pageNumber,int pageSize)
+        public async Task<List<ResponseCustomerDTO>> GetAllCustomers(int pageNumber, int pageSize)
         {
             var customers = await _context.Customers
                 .Select(c => new ResponseCustomerDTO
                 {
-                    id=c.Id,
+                    id = c.Id,
                     ImagePath = c.ImagePath,
                     FirstName = c.FirstName,
                     LastName = c.LastName,
                     Email = c.Email,
                     Phone = c.Phone,
-                    Status=(enCustomerStatus)c.CustomerStatus,
+                    Status = (enCustomerStatus)c.CustomerStatus,
                     DateOfBirth = c.DateOfBirth.ToDateTime(TimeOnly.MinValue),
                     Gender = (enGender)c.Gender
-                }).OrderBy(i=> i.id)
+                }).OrderBy(i => i.id)
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
 
             return customers;
         }
-        public async Task<List<OrderInfoDTO>?> GetCustomerOrders(int customerId,int pageNumber,int pageSize)
+        public async Task<List<OrderInfoDTO>?> GetCustomerOrders(int customerId, int pageNumber, int pageSize)
         {
             var orderList = await _context.Orders
-                .Where(o=> o.CustomerId==customerId)
+                .Where(o => o.CustomerId == customerId)
                                    .Select(o => new OrderInfoDTO
                                    {
                                        Id = o.Id,
@@ -219,13 +219,13 @@ namespace Al_BoomehDAL.Classes
         }
         public async Task<bool> IsCustomerExist(string phone)
         {
-            var result = await  _context.Customers
+            var result = await _context.Customers
                 .AnyAsync(c => c.Phone == phone);
             return result;
         }
-        public async Task<Dictionary<enCustomerStatus,int>> GetCustomerCountByStatus()
+        public async Task<Dictionary<enCustomerStatus, int>> GetCustomerCountByStatus()
         {
-            Dictionary<enCustomerStatus,int> countStatusPairs = new Dictionary<enCustomerStatus,int>();
+            Dictionary<enCustomerStatus, int> countStatusPairs = new Dictionary<enCustomerStatus, int>();
             var report = await _context.Customers
                 .GroupBy(o => o.CustomerStatus)
                 .AsNoTracking()
@@ -247,21 +247,21 @@ namespace Al_BoomehDAL.Classes
         public async Task<List<AddressDTO>?> GetCustomerAddress(int id)
         {
             var addresses = await _context.Addresses
-                .Where(o=> o.CustomerId == id)
+                .Where(o => o.CustomerId == id)
                 .AsNoTracking()
-                .Select(a=> new AddressDTO
+                .Select(a => new AddressDTO
                 {
-                    customerId=a.CustomerId,
+                    customerId = a.CustomerId,
                     Longitude = a.Longitude,
                     Latitude = a.Latitude,
                     Notes = a.Notes,
                     AdditionalPhone = a.AdditionalPhone,
                     Phone = a.Phone,
                     AddressName = a.AddressName,
-                    BuildNum=a.BuildNum,
-                    StreetName=a.StreetName,
-                    HomeNum= a.HomeNum,
-                    FloorNum= a.FloorNum,
+                    BuildNum = a.BuildNum,
+                    StreetName = a.StreetName,
+                    HomeNum = a.HomeNum,
+                    FloorNum = a.FloorNum,
                 }).ToListAsync();
 
             return addresses;
@@ -276,7 +276,7 @@ namespace Al_BoomehDAL.Classes
                     CardNum = n.Card.CardNumber,
                     CVC = n.Card.Cvc,
                     ExpirationDate = n.Card.ExpirationDate,
-                }).AsNoTracking() .ToListAsync();
+                }).AsNoTracking().ToListAsync();
             return cards;
         }
         public async Task<List<VoucherDTO>?> GetCustomerVouchers(int id)
@@ -298,20 +298,20 @@ namespace Al_BoomehDAL.Classes
         }
         public async Task<List<IssueDTO>?> GetIssues(int id)
         {
-            var issues= await _context.CustomerIssues
-                .Where(c=> c.CustomerId == id)
-                .Select(i=> new IssueDTO
+            var issues = await _context.CustomerIssues
+                .Where(c => c.CustomerId == id)
+                .Select(i => new IssueDTO
                 {
-                    Name=i.Issue.Name,
+                    Name = i.Issue.Name,
                     IssueId = i.IssueId,
-                }).AsNoTracking().ToListAsync() ;
+                }).AsNoTracking().ToListAsync();
             return issues;
         }
         public async Task<List<StoreInfoDTO>?> GetFavStores(int id)
         {
             var favstores = await _context.FavStores
                 .Where(f => f.CustomerId == id)
-                .Select(fs=> new StoreInfoDTO
+                .Select(fs => new StoreInfoDTO
                 {
                     Id = fs.StoreId,
                     Name = fs.Store.Name,
@@ -325,12 +325,12 @@ namespace Al_BoomehDAL.Classes
                 }).AsNoTracking().ToListAsync();
             return favstores;
         }
-        
+
         public async Task<int> AddFavStore(FavStoresDTO favStoresDTO)
         {
             if (favStoresDTO == null) return -1;
-            bool exist=await _context.FavStores
-                .AnyAsync(n=>n.Id == favStoresDTO.CustomerId && n.StoreId==favStoresDTO.StoreId);
+            bool exist = await _context.FavStores
+                .AnyAsync(n => n.Id == favStoresDTO.CustomerId && n.StoreId == favStoresDTO.StoreId);
             if (exist) return -1;
             FavStore store = new FavStore
             {
@@ -344,15 +344,15 @@ namespace Al_BoomehDAL.Classes
         public async Task<bool> DeleteStoreFromFav(int favstoreid)
         {
             var favstore = await _context.FavStores
-                .FirstOrDefaultAsync(f=> f.Id==favstoreid);
+                .FirstOrDefaultAsync(f => f.Id == favstoreid);
             if (favstore == null) return false;
             _context.Remove(favstore);
-            var roweffected= await _context.SaveChangesAsync();
+            var roweffected = await _context.SaveChangesAsync();
 
-            return (roweffected>0);
+            return (roweffected > 0);
 
         }
-        public async Task<int> AddIssueToCustomer(int customerId,int IssueId)
+        public async Task<int> AddIssueToCustomer(int customerId, int IssueId)
         {
             CustomerIssue issue = new CustomerIssue
             {
@@ -366,16 +366,16 @@ namespace Al_BoomehDAL.Classes
 
         public async Task<bool> DeleteIssueFromCustomer(int id)
         {
-            var issue=await _context.CustomerIssues
-                .FirstOrDefaultAsync(i=> i.Id==id);
+            var issue = await _context.CustomerIssues
+                .FirstOrDefaultAsync(i => i.Id == id);
             if (issue == null) return false;
-            issue.IsDeleted=true;
+            issue.IsDeleted = true;
             issue.DeletedAtUtc = DateTime.UtcNow;
             var roweffected = await _context.SaveChangesAsync();
 
             return (roweffected > 0);
         }
-        public async Task<int> AddCardToCustomer(int customerid,CardDTO cardDTO)
+        public async Task<int> AddCardToCustomer(int customerid, CardDTO cardDTO)
         {
             using var transaction = _context.Database.BeginTransaction();
 
@@ -409,19 +409,71 @@ namespace Al_BoomehDAL.Classes
             }
 
         }
-        public async Task<bool> DeleteCardFromCustomer(int customerId,int cardid)
+        public async Task<bool> DeleteCardFromCustomer(int customerId, int cardid)
         {
-            CustomerCard? customerCard= await _context.CustomerCards
-                .FirstOrDefaultAsync(c=> c.CardId==cardid&& c.CustomerId==customerId);
-            if (customerCard==null) return false;
+            CustomerCard? customerCard = await _context.CustomerCards
+                .FirstOrDefaultAsync(c => c.CardId == cardid && c.CustomerId == customerId);
+            if (customerCard == null) return false;
 
             _context.Remove(customerCard);
-            int roweffected=await _context.SaveChangesAsync();
+            int roweffected = await _context.SaveChangesAsync();
             return (roweffected > 0);
         }
 
+        public async Task UpdateMarketingSittings(int customerId, UpdateMarketingSettingsDto settingsDto)
+        {
+            var customer = await _context.Customers
+                .Where(c => c.Id == customerId)
+                .FirstOrDefaultAsync();
+            if (customer == null) throw new NotFoundException("No customer found");
+
+            customer.MarketingAllowed = settingsDto.MarketingAllowed;
+            customer.TimeZoneId = settingsDto.TimeZoneId;
+
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<bool> IsAllowMarketingNotifications(int customerId)
+        {
+            var customer = await _context.Customers
+                .Where(c => c.Id == customerId)
+                .Select(c => new
+                {
+                    c.TimeZoneId,
+                    c.MarketingAllowed
+                }).FirstOrDefaultAsync();
+            if (customer == null) throw new NotFoundException("No customer found");
+
+
+            if (!customer.MarketingAllowed) return false;
+
+            DateTime utcNow = DateTime.UtcNow;
+
+            var start = new TimeOnly(22, 0);
+            var end = new TimeOnly(8, 0);
+
+            if (!string.IsNullOrEmpty(customer.TimeZoneId)&&TimeZoneInfo.TryFindSystemTimeZoneById(customer.TimeZoneId, out var tz) )
+            {
+                DateTime customerLocal = TimeZoneInfo.ConvertTimeFromUtc(utcNow, tz);
+
+                var customerTime = TimeOnly.FromDateTime(customerLocal);
+
+                if (customerTime >= start || customerTime < end)
+                {
+                    return false;
+                }
+            }
+            else
+            {
+                _logger.LogWarning("Failed to process the TimeZoneId {Id}",customer.TimeZoneId);
+                return false;
+            }
+
+                return true;
+
+        }
     }
 }
-       
-    
-    
+
+
+

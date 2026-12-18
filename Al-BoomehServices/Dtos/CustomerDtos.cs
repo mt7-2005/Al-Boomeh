@@ -17,6 +17,11 @@ namespace Al_BoomehDAL.Classes
         public string LastName { get; set; }
         public string Email { get; set; }
     }
+    public class UpdateMarketingSettingsDto
+    {
+        public bool MarketingAllowed { get; set; }
+        public string TimeZoneId { get; set; }
+    }
 
     public class ResponseCustomerDTO
     {

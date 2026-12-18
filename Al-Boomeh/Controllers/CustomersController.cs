@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using Al_BoomehServices.Interfaces;
+using Al_BoomehDAL.Interfaces;
 
 
 namespace Al_Boomeh.Controllers
@@ -18,10 +19,12 @@ namespace Al_Boomeh.Controllers
     {
         private readonly ICustomerService _customersService;
         private readonly IUserService _userService;
-        public CustomersController(ICustomerService customer, IUserService usersService)
+        private readonly ICurrentUser _user;
+        public CustomersController(ICustomerService customer, IUserService usersService,ICurrentUser user)
         {
             _userService = usersService;
             _customersService = customer;
+            _user= user;
         }
 
         [Authorize(Roles = "Admin")]
@@ -411,6 +414,29 @@ namespace Al_Boomeh.Controllers
 
             if (await _customersService.DeleteStoreFromFav(favid)) return Ok();
             return BadRequest("Failed to delete favorite store");
+        }
+
+        [Authorize(Roles = "Customer")]
+        [HttpPut("update-settings", Name = "UpdateMarketingSittings")]
+       
+        public async Task<ActionResult> UpdateMarketingSettings([FromBody] UpdateMarketingSettingsDto settingsDto)
+        {
+            if (!_user.IsAuthenticated || _user.UserId is not Guid userId)
+            {
+                return Unauthorized();
+            }
+
+            var customer = await _userService.GetUser(userId);
+
+            if (customer?.CustomerId is not int customerId)
+            {
+                return Forbid();
+            }
+
+            if (string.IsNullOrEmpty(settingsDto.TimeZoneId)) settingsDto.TimeZoneId = "Asia/Amman";
+            await _customersService.UpdateMarketingSittings(customerId, settingsDto);
+
+            return NoContent();
         }
     }
 }

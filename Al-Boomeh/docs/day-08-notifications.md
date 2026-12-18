@@ -273,3 +273,57 @@ The difference is that "exactly once" means the message arrives once in every ca
 - **Temporary treated as permanent:** during a short Firebase outage, we delete
   FIDs that were still valid. Many customers stop getting notifications at
   once, with no error, until they open the app again.
+
+## Part 8 Marketing and quiet hours:
+
+### 1.
+```csharp
+public async Task<bool> IsAllowMarketingNotifications(int customerId)
+{
+    var customer = await _context.Customers
+        .Where(c => c.Id == customerId)
+        .Select(c => new
+        {
+            c.TimeZoneId,
+            c.MarketingAllowed
+        }).FirstOrDefaultAsync();
+    if (customer == null) throw new NotFoundException("No customer found");
+
+
+    if (!customer.MarketingAllowed) return false;
+
+    DateTime utcNow = DateTime.UtcNow;
+
+    var start = new TimeOnly(22, 0);
+    var end = new TimeOnly(8, 0);
+
+    if (!string.IsNullOrEmpty(customer.TimeZoneId)&&TimeZoneInfo.TryFindSystemTimeZoneById(customer.TimeZoneId, out var tz) )
+    {
+        DateTime customerLocal = TimeZoneInfo.ConvertTimeFromUtc(utcNow, tz);
+
+        var customerTime = TimeOnly.FromDateTime(customerLocal);
+
+        if (customerTime >= start || customerTime < end)
+        {
+            return false;
+        }
+    }
+    else
+    {
+        _logger.LogWarning("Failed to process the TimeZoneId {Id}",customer.TimeZoneId);
+        return false;
+    }
+
+        return true;
+
+}
+```
+### 2.
+I used two time zones:
+
+Customer A: Asia/Tokyo. Their local time was 23:42, which is inside quiet hours, so no marketing notification was sent.
+Customer B: Asia/Amman. Their local time was 17:42, which is outside quiet hours, so the marketing notification was sent.
+
+### 3.
+Asia/Amman: 20:00 UTC + 3 = 23:00 local → 23:00 ≥ 22:00 → quiet hours, yes
+Europe/London: 20:00 UTC + 0 = 20:00 local (winter, GMT) → not ≥ 22:00 and not < 08:00 → quiet hours, no

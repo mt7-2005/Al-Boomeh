@@ -23,7 +23,11 @@ public partial class Customer:BaseEntity, IAuditable
 
     public string? ImagePath { get; set; }
 
-  
+    public bool MarketingAllowed { get; set; }=false;
+    public string TimeZoneId { get; set; } = "Asia/Amman";
+
+
+
     public virtual ICollection<Address> Addresses { get; set; } = new List<Address>();
 
     public virtual ICollection<CustomerCard> CustomerCards { get; set; } = new List<CustomerCard>();
