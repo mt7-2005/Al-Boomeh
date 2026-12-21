@@ -24,15 +24,10 @@ namespace Al_Boomeh.Controllers
         [HttpPost("test")]
         public async Task<ActionResult> SendToDevice([FromBody] SendToDeviceDto deviceDto)
         {
-            try
-            {
-                await _sender.SendToDeviceAsync(deviceDto.InstallationId, deviceDto.Title, deviceDto.Body);
 
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Failed to send notification "+ex.Message);
-            }
+            await _sender.SendToDeviceAsync(deviceDto.InstallationId, deviceDto.Title, deviceDto.Body);
+
+
             return Ok(deviceDto);
         }
 
@@ -41,8 +36,8 @@ namespace Al_Boomeh.Controllers
 
         public async Task<ActionResult> SentMarketingNotifications([FromBody] MarketingNotificationDto notificationDto)
         {
-            
-            await _notification.NotifyAsync(notificationDto.UserId, NotificationKind.Marketing,notificationDto.Title, notificationDto.Body);
+
+            await _notification.NotifyAsync(notificationDto.UserId, NotificationKind.Marketing, notificationDto.Title, notificationDto.Body);
 
             return Accepted();
 

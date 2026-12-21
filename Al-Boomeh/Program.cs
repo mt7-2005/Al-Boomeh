@@ -18,10 +18,8 @@ using Al_BoomehServices.Publishers;
 using Al_BoomehServices.Services;
 using Al_BoomehServices.Validators;
 using FirebaseAdmin;
-using FirebaseAdmin;
 using FluentValidation;
 using FluentValidation.AspNetCore;
-using Google.Apis.Auth.OAuth2;
 using Google.Apis.Auth.OAuth2;
 using Hangfire;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -259,8 +257,11 @@ builder.Services.AddScoped<ISocketSender, SignalRSocketSender>();
 builder.Services.AddHostedService<ConnectionHeartbeat>();
 builder.Services.AddSignalR();
 
-var serviceAccountPath = builder.Configuration["Firebase:ServiceAccountPath"]
-    ?? throw new InvalidOperationException("Firebase:ServiceAccountPath is missing");
+var serviceAccountPath = builder.Configuration["Firebase:ServiceAccountPath"];
+if (string.IsNullOrEmpty(serviceAccountPath))
+{
+    throw new InvalidOperationException("Firebase:ServiceAccountPath is missing");
+}
 
 var serviceAccount = CredentialFactory.FromFile<ServiceAccountCredential>(serviceAccountPath);
 
@@ -268,6 +269,7 @@ FirebaseApp.Create(new AppOptions
 {
     Credential = serviceAccount.ToGoogleCredential()
 });
+
 
 var copyName = builder.Configuration["urls"] ?? "default";
 builder.Services.AddSingleton(new AppCopy(copyName));

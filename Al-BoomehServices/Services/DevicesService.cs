@@ -49,7 +49,8 @@ namespace Al_BoomehServices.Services
                     InstallationId = devicesDto.InstallationId,
                     UserId = _user.UserId.Value.ToString(),
                     Platform=(int)devicesDto.Platform,
-                    IsActive=true
+                    IsActive=true,
+                    LastSeenAtUtc = DateTime.UtcNow
                 };
                 await _context.PushDevices.AddAsync(newDevice);
             }
@@ -64,7 +65,6 @@ namespace Al_BoomehServices.Services
             {
                 _logger.LogInformation("Device register successfully with FID {FID}",
                     devicesDto.InstallationId);
-                 await Task.CompletedTask;
                 return;
             }
 
