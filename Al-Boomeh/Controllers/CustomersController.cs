@@ -433,10 +433,21 @@ namespace Al_Boomeh.Controllers
                 return Forbid();
             }
 
-            if (string.IsNullOrEmpty(settingsDto.TimeZoneId)) settingsDto.TimeZoneId = "Asia/Amman";
-            await _customersService.UpdateMarketingSittings(customerId, settingsDto);
-
-            return NoContent();
+            if (string.IsNullOrEmpty(settingsDto.TimeZoneId))
+            {
+                settingsDto.TimeZoneId = "Asia/Amman";
+            }
+            if (TimeZoneInfo.TryFindSystemTimeZoneById(settingsDto.TimeZoneId, out var tz))
+            {
+                settingsDto.TimeZoneId = tz.Id;
+                await _customersService.UpdateMarketingSittings(customerId, settingsDto);
+                return NoContent();
+            }
+            else
+            {
+                return BadRequest("TimeZoneId must be a time zone name, like Asia/Amman.");
+            }
+           
         }
     }
 }

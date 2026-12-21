@@ -81,14 +81,14 @@ namespace Al_BoomehServices.Services
             var device=await _context.PushDevices
                 .Where(d=>d.InstallationId== devicesDto.InstallationId)
                 .FirstOrDefaultAsync();
-            if (device == null)
-            {
-                throw new NotFoundException("No device found");
-            }
+
+            if (device is null || !device.IsActive) return;
+
             if (device.UserId != _user.UserId.ToString())
             {
                 throw new ForbiddenException("You don't have access to this device");
             }
+           
             device.IsActive = false;
             int rowEffected = await _context.SaveChangesAsync();
             if (rowEffected > 0)
