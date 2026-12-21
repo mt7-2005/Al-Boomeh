@@ -62,6 +62,7 @@ namespace Al_BoomehServices.FirebasePusher
                 catch (Exception ex)
                 {
                     _logger.LogWarning(ex, "Push to device {FID} failed", device.InstallationId);
+                    throw new Exception(ex.Message);
                 }
             }
         }

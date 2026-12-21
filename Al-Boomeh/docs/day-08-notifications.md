@@ -262,11 +262,9 @@ The difference is that "exactly once" means the message arrives once in every ca
 
 These rows are from before the fix. At that time the consumer called `Unregister`, which needs a logged-in user, so it failed. The fix is `DeactivateAsync` above.
 
-6	8f9c6f46-120d-4903-b804-f0474062c4a1	c1uGV5w64qeWxCZBTxePmR	0	2026-12-18 02:08:58.6080154	1	2026-12-14 22:18:39.8534618	2026-12-18 02:08:58.6080521	0	NULL
+6	8f9c6f46-120d-4903-b804-f0474062c4a1	c1uGV5w64qeWxCZBTxePmR	0	2026-12-18 02:10:18.3704027	0	2026-12-14 22:18:39.8534618	2026-12-21 01:15:09.2446771	0	NULL
 
-6	8f9c6f46-120d-4903-b804-f0474062c4a1	c1uGV5w64qeWxCZBTxePmR	0	2026-12-18 02:10:18.3704027	0	2026-12-14 22:18:39.8534618	2026-12-18 02:10:18.3704551	0	NULL
-
-### 4.
+6	8f9c6f46-120d-4903-b804-f0474062c4a1	c1uGV5w64qeWxCZBTxePmR	0	2026-12-21 01:15:56.5154924	1	2026-12-14 22:18:39.8534618	2026-12-21 01:15:56.5161279	0	NULL### 4.
 - **Permanent treated as temporary:** we keep retrying a dead FID that will
   never work. This wastes time and resources, can block the queue, and dead
   FIDs pile up in the database.
