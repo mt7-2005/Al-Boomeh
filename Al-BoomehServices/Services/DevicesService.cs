@@ -85,17 +85,11 @@ namespace Al_BoomehServices.Services
             }
 
             device.IsActive = false;
-            int rowEffected = await _context.SaveChangesAsync();
-            if (rowEffected > 0)
-            {
-                _logger.LogInformation("Device unregister successfully with FID {FID}",
-                    devicesDto.InstallationId);
-                await Task.CompletedTask;
-                return;
-            }
-            _logger.LogWarning("Device unregister failed with FID {FID}",
-               devicesDto.InstallationId);
-            throw new Exception("Failed to unregister  the device");
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Device unregister successfully with FID {FID}",
+                devicesDto.InstallationId);
+            return;
         }
 
         public async Task<List<DevicesDto>?> LoadActiveDevices(Guid userId)

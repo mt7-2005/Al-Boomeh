@@ -40,7 +40,7 @@
 9. Open the Swagger page in your browser and log in as the seeded Admin (see [Seeded accounts](#seeded-accounts) below).
 10. Open the Hangfire dashboard in the **same browser**: `http://localhost:5155/hangfire`
     - Only an Admin's login sets the cookie, so step 9 must come first.
-    - The port `7027` may differ, depending on your `launchSettings.json`.
+    - The port `5155` may differ, depending on your `launchSettings.json`.
 
 ## Set up Firebase
 

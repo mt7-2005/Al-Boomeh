@@ -433,7 +433,7 @@ namespace Al_Boomeh.Controllers
         }
 
         [Authorize(Roles = "Customer")]
-        [HttpPut("update-settings", Name = "UpdateMarketingSittings")]
+        [HttpPut("update-settings", Name = "UpdateMarketingSettings")]
        
         public async Task<ActionResult> UpdateMarketingSettings([FromBody] UpdateMarketingSettingsDto settingsDto)
         {
@@ -456,7 +456,7 @@ namespace Al_Boomeh.Controllers
             if (TimeZoneInfo.TryFindSystemTimeZoneById(settingsDto.TimeZoneId, out var tz))
             {
                 settingsDto.TimeZoneId = tz.Id;
-                await _customersService.UpdateMarketingSittings(customerId, settingsDto);
+                await _customersService.UpdateMarketingSettings(customerId, settingsDto);
                 return NoContent();
             }
             else

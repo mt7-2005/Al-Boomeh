@@ -261,18 +261,24 @@ The difference is that "exactly once" means the message arrives once in every ca
 `DeactivateAsync` has no user check, because it runs inside the consumer, where there is no logged-in user. The `Unregister` endpoint keeps its owner check.
 ### 3.
 
-These rows are from before the fix. At that time the consumer called `Unregister`, which needs a logged-in user, so it failed. The fix is `DeactivateAsync` above.
+These rows are from a new run, after the fix.
+
+After step 6, `IsActive` is `0`. The consumer called `DeactivateAsync` for the dead FID, so the device was turned off.
 
 6	8f9c6f46-120d-4903-b804-f0474062c4a1	c1uGV5w64qeWxCZBTxePmR	0	2026-12-18 02:10:18.3704027	0	2026-12-14 22:18:39.8534618	2026-12-21 01:15:09.2446771	0	NULL
 
-6	8f9c6f46-120d-4903-b804-f0474062c4a1	c1uGV5w64qeWxCZBTxePmR	0	2026-12-21 01:15:56.5154924	1	2026-12-14 22:18:39.8534618	2026-12-21 01:15:56.5161279	0	NULL### 4.
+After step 9, `IsActive` is `1`, and `LastSeenAtUtc` has the new time, 01:15:56. The device registered again, so it is active.
+
+6	8f9c6f46-120d-4903-b804-f0474062c4a1	c1uGV5w64qeWxCZBTxePmR	0	2026-12-21 01:15:56.5154924	1	2026-12-14 22:18:39.8534618	2026-12-21 01:15:56.5161279	0	NULL
+
+### 4.
 - **Permanent treated as temporary:** we keep retrying a dead FID that will
   never work. This wastes time and resources, can block the queue, and dead
   FIDs pile up in the database.
 - **Temporary treated as permanent:** during a short Firebase outage, we delete
   FIDs that were still valid. Many customers stop getting notifications at
   once, with no error, until they open the app again.
-
+  
 ## Part 8 Marketing and quiet hours:
 
 ### 1.
@@ -326,6 +332,39 @@ Customer B: Asia/Amman. Their local time was 17:42, which is outside quiet hours
 ### 3.
 Asia/Amman: 20:00 UTC + 3 = 23:00 local → 23:00 ≥ 22:00 → quiet hours, yes
 Europe/London: 20:00 UTC + 0 = 20:00 local (winter, GMT) → not ≥ 22:00 and not < 08:00 → quiet hours, no
+
+### 4.
+One row from `GET /api/Customers/GetCustomers?pageNumber=1&pageSize=10`, called as the Admin:
+
+```json
+{
+    "id": 1,
+    "firstName": "Alivia",
+    "lastName": "Bosco",
+    "userId": "9777B14C-E176-4751-B536-AD6F785B6D88",
+    "marketingAllowed": false,
+    "orderCount": 4,
+    "lastOrderDateUtc": "2026-09-27T01:10:36.1106264"
+}
+```
+
+The SSMS query that checks it:
+
+```sql
+SELECT COUNT(*) AS OrderCount,
+       MAX(PlacedAtUtc) AS LastOrderDateUtc
+FROM [Order]
+WHERE CustomerID = 1
+  AND IsDeleted = 0;
+```
+
+The result:
+
+| OrderCount | LastOrderDateUtc |
+|---|---|
+| 4 | 2026-09-27 01:10:36.1106264 |
+
+Both values match the row. Called as customer A, the endpoint answers 403.
 
 ## Part 9 :
 
