@@ -13,7 +13,7 @@ using RabbitMQ.Client.Events;
 using System.Text;
 using System.Text.Json;
 using Al_BoomehServices.Consumers;
-namespace Al_Boomeh.Hubs    
+namespace Al_Boomeh.Hubs
 {
     public class OrderPushConsumer : BackgroundService
     {
@@ -33,18 +33,15 @@ namespace Al_Boomeh.Hubs
 
         private readonly IHubContext<OrdersHub> _hub;
         private readonly IConnection _connection;
-        private readonly IServiceScopeFactory _scopeFactory;
         private readonly ILogger<OrderPushConsumer> _logger;
         private IChannel? _channel;
 
         public OrderPushConsumer(
             IConnection connection,
-            IServiceScopeFactory scopeFactory,
             ILogger<OrderPushConsumer> logger,
             IHubContext<OrdersHub> hub)
         {
             _connection = connection;
-            _scopeFactory = scopeFactory;
             _logger = logger;
             _hub = hub;
         }
@@ -107,33 +104,20 @@ namespace Al_Boomeh.Hubs
             {
                 try
                 {
-                    var messageId = Guid.Parse(ea.BasicProperties.MessageId!);
                     var order = JsonSerializer.Deserialize<OrderStatusChangedDto>(ea.Body.Span)
                         ?? throw new InvalidOperationException("The message has no OrderStatusChanged body.");
 
-                    using var scope = _scopeFactory.CreateScope();
-                    var processedMessages = scope.ServiceProvider.GetRequiredService<IProcessedMessageService>();
+                    var update = new { OrderId = order.OrderId, Status = order.NewStatus.ToString() };
 
-                    await processedMessages.TryAdd(messageId, _consumerName);
-                    
+                    await _hub.Clients
+                        .Group($"order-{order.OrderId}")
+                        .SendAsync("OrderStatusChanged", update);
 
-                    try
-                    {
-                        var update = new { OrderId = order.OrderId, Status = order.NewStatus.ToString() };
+                    _logger.LogInformation(
+                        "Pushed OrderStatusChanged: order {OrderId} is now {Status}",
+                        order.OrderId, order.NewStatus);
 
-                        await _hub.Clients
-                            .Group($"order-{order.OrderId}")
-                            .SendAsync("OrderStatusChanged", update);
 
-                        _logger.LogInformation(
-                            "Pushed OrderStatusChanged: order {OrderId} is now {Status}",
-                            order.OrderId, order.NewStatus);
-
-                    }
-                    catch
-                    {
-                        throw;
-                    }
 
                     await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
                 }
