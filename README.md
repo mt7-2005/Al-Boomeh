@@ -38,7 +38,7 @@
    ```
 
 9. Open the Swagger page in your browser and log in as the seeded Admin (see [Seeded accounts](#seeded-accounts) below).
-10. Open the Hangfire dashboard in the **same browser**: `https://localhost:7027/hangfire`
+10. Open the Hangfire dashboard in the **same browser**: `http://localhost:5155/hangfire`
     - Only an Admin's login sets the cookie, so step 9 must come first.
     - The port `7027` may differ, depending on your `launchSettings.json`.
 
@@ -79,7 +79,7 @@ The app sends push notifications through Firebase Cloud Messaging. You need your
    firebase-service-account.json
    ```
 
-> ⚠️ **This file is a secret.** Anyone who has it can send notifications to all of your users. Never commit it. If it ever reaches GitHub, delete the key in **Google Cloud console → IAM & Admin → Service accounts → your account → Keys**, then generate a new one.
+ > ⚠️ **This file is a secret.** Anyone who has it can send notifications to all of your users. Never commit it. If it ever reaches GitHub, delete the key in **Google Cloud console → IAM & Admin → Service accounts → your account → Keys**, then generate a new one and update the app to use it.
 
 ### 4. Connect the test page to your project
 

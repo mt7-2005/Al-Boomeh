@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using FirebaseAdmin.Messaging;
 using Microsoft.Extensions.Logging;
 
 namespace Al_BoomehServices.FirebasePusher
@@ -60,10 +59,7 @@ namespace Al_BoomehServices.FirebasePusher
                 {
                     await _devicesService.DeactivateAsync(device.InstallationId);
                 }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Push to device {FID} failed", device.InstallationId);
-                }
+                
             }
         }
     }

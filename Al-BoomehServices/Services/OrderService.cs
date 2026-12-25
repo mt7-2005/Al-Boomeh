@@ -45,14 +45,12 @@ namespace Al_BoomehDAL.Classes
         private readonly ILogger<OrderService> _logger;
         private readonly IAuditScope _auditScope;
         private readonly ICurrentUser _currentUser;
-        private readonly IOrderPlaced _orderPlaced;
-        public OrderService(AppDbContext context, ILogger<OrderService> logger, ICurrentUser currentUser, IAuditScope auditScope, IOrderPlaced orderPlaced)
+        public OrderService(AppDbContext context, ILogger<OrderService> logger, ICurrentUser currentUser, IAuditScope auditScope)
         {
             _logger = logger;
             _auditScope = auditScope;
             _context = context;
             _currentUser = currentUser;
-            _orderPlaced = orderPlaced;
         }
         private int _CreateDriverCode()
         {

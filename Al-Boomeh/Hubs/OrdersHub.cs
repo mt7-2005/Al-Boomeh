@@ -86,12 +86,18 @@ namespace Al_Boomeh.Hubs
         }
         public override async Task OnConnectedAsync()
         {
+            if (_user.UserId is not Guid userId)
+            {
+                throw new HubException("You must log in.");
+            }
+
             var connection = new UserConnectionDto()
             {
-                UserId=_user.UserId.ToString() ?? throw new InvalidOperationException("User not found"),
+                UserId = userId.ToString(),
                 ConnectionId = Context.ConnectionId,
-                CopyName=_copy.Name
+                CopyName = _copy.Name
             };
+
 
             await _connectionService.AddUserConnection(connection);
 

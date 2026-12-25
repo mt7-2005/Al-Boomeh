@@ -38,7 +38,16 @@ namespace Al_BoomehDAL.Classes
        
 
     }
-
+    public class CustomerInfoDto
+    {
+        public int id { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string? UserId { get; set; }
+        public bool MarketingAllowed { get; set; }
+        public int OrderCount { get; set; }
+        public DateTime? LastOrderDateUtc { get; set; } = null;
+    }
     public class AddressDTO
     {
         public int id { get; set; }

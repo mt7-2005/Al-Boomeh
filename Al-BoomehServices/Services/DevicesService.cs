@@ -14,12 +14,12 @@ using System.Threading.Tasks;
 
 namespace Al_BoomehServices.Services
 {
-    public class DevicesService: IDevicesService
+    public class DevicesService : IDevicesService
     {
         private readonly AppDbContext _context;
         private readonly ILogger<DevicesService> _logger;
         private readonly ICurrentUser _user;
-        public DevicesService(AppDbContext context, ILogger<DevicesService> logger,ICurrentUser user)
+        public DevicesService(AppDbContext context, ILogger<DevicesService> logger, ICurrentUser user)
         {
             _context = context;
             _logger = logger;
@@ -39,8 +39,8 @@ namespace Al_BoomehServices.Services
                 throw new InvalidOperationException("Current user does not have a valid UserId.");
             }
 
-            var device =await _context.PushDevices
-                .Where(d=>d.InstallationId == devicesDto.InstallationId)
+            var device = await _context.PushDevices
+                .Where(d => d.InstallationId == devicesDto.InstallationId)
                 .FirstOrDefaultAsync();
             if (device == null)
             {
@@ -48,47 +48,42 @@ namespace Al_BoomehServices.Services
                 {
                     InstallationId = devicesDto.InstallationId,
                     UserId = _user.UserId.Value.ToString(),
-                    Platform=(int)devicesDto.Platform,
-                    IsActive=true
+                    Platform = (int)devicesDto.Platform,
+                    IsActive = true,
+                    LastSeenAtUtc = DateTime.UtcNow
                 };
                 await _context.PushDevices.AddAsync(newDevice);
             }
             else
             {
                 device.LastSeenAtUtc = DateTime.UtcNow;
-                device.UserId= _user.UserId.Value.ToString();
+                device.UserId = _user.UserId.Value.ToString();
                 device.IsActive = true;
             }
-            int rowEffected=await _context.SaveChangesAsync();
-            if (rowEffected > 0)
-            {
-                _logger.LogInformation("Device register successfully with FID {FID}",
-                    devicesDto.InstallationId);
-                 await Task.CompletedTask;
-                return;
-            }
+            await _context.SaveChangesAsync();
 
-            _logger.LogWarning("Device register failed with FID {FID}",
+            _logger.LogInformation("Device register successfully with FID {FID}",
                 devicesDto.InstallationId);
-            throw new Exception("Failed to register the device");
+            return;
+
         }
-        public async Task Unregister( UnregisterDeviceDto devicesDto)
+        public async Task Unregister(UnregisterDeviceDto devicesDto)
         {
             if (!_user.UserId.HasValue)
             {
                 throw new InvalidOperationException("Current user does not have a valid UserId.");
             }
-            var device=await _context.PushDevices
-                .Where(d=>d.InstallationId== devicesDto.InstallationId)
+            var device = await _context.PushDevices
+                .Where(d => d.InstallationId == devicesDto.InstallationId)
                 .FirstOrDefaultAsync();
-            if (device == null)
-            {
-                throw new NotFoundException("No device found");
-            }
+
+            if (device is null || !device.IsActive) return;
+
             if (device.UserId != _user.UserId.ToString())
             {
                 throw new ForbiddenException("You don't have access to this device");
             }
+
             device.IsActive = false;
             int rowEffected = await _context.SaveChangesAsync();
             if (rowEffected > 0)
@@ -105,12 +100,12 @@ namespace Al_BoomehServices.Services
 
         public async Task<List<DevicesDto>?> LoadActiveDevices(Guid userId)
         {
-            var devices=await _context.PushDevices
-                .Where(d=>d.UserId==userId.ToString()&&d.IsActive)
-                .Select(d=>new DevicesDto()
+            var devices = await _context.PushDevices
+                .Where(d => d.UserId == userId.ToString() && d.IsActive)
+                .Select(d => new DevicesDto()
                 {
                     InstallationId = d.InstallationId,
-                    Platform=(Platform)d.Platform
+                    Platform = (Platform)d.Platform
                 })
                 .ToListAsync();
             return devices;

@@ -32,7 +32,6 @@ namespace Al_BoomehAPI.BackgroundServices
                     using (var scope = _scopeFactory.CreateScope())
                     {
                         var outBoxService = scope.ServiceProvider.GetRequiredService<IOutBoxMessageService>();
-                        var publisherOrderPlaced = scope.ServiceProvider.GetRequiredService<IOrderPlaced>();
                         var publisherStatusChanged = scope.ServiceProvider.GetRequiredService<IOrderStatusChanged>();
 
                         var messages = await outBoxService.GetUnSentMessages();
@@ -43,14 +42,16 @@ namespace Al_BoomehAPI.BackgroundServices
 
                             try
                             {
-                                
+
                                 if (message.Event == "OrderStatusChanged")
                                 {
-                                    await publisherStatusChanged.Publish(message);
+                                    await publisherStatusChanged.Publish(message, "order-status-changed");
+
                                 }
                                 else
                                 {
-                                    await publisherOrderPlaced.Publish(message);
+                                    await publisherStatusChanged.Publish(message, "order-placed");
+
                                 }
                                 await outBoxService.MarkMessageAsSent(message.Id);
                             }

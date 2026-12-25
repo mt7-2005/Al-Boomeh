@@ -6,7 +6,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using NetTopologySuite.IO;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using System.Text;
@@ -50,7 +49,6 @@ namespace Al_BoomehServices.Consumers
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
 
-            var port = _config["urls"] ?? $"pid {Environment.ProcessId}";
             var channel = await _connection.CreateChannelAsync(cancellationToken: stoppingToken);
             _channel = channel;
 

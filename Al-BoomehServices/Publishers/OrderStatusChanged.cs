@@ -9,7 +9,6 @@ namespace Al_BoomehServices.Publishers
 {
     public class OrderStatusChanged : IOrderStatusChanged, IAsyncDisposable
     {
-        private const string ExchangeName = "order-status-changed";
 
         private readonly IConnection _connection;
         private readonly SemaphoreSlim _channelLock = new(1, 1);
@@ -20,7 +19,7 @@ namespace Al_BoomehServices.Publishers
             _connection = connection;
         }
 
-        public async Task Publish(MessageDto message)
+        public async Task Publish(MessageDto message,string exchangeName)
         {
             await _channelLock.WaitAsync();
             try
@@ -28,7 +27,7 @@ namespace Al_BoomehServices.Publishers
                 if (_channel is null || _channel.IsClosed)
                 {
                     _channel = await _connection.CreateChannelAsync();
-                    await _channel.ExchangeDeclareAsync(ExchangeName, ExchangeType.Fanout, durable: true);
+                    await _channel.ExchangeDeclareAsync(exchangeName, ExchangeType.Fanout, durable: true);
                 }
 
                 var props = new BasicProperties
@@ -44,7 +43,7 @@ namespace Al_BoomehServices.Publishers
                 var body = new ReadOnlyMemory<byte>(Encoding.UTF8.GetBytes(message.Body));
 
                 await _channel.BasicPublishAsync(
-                    exchange: ExchangeName,
+                    exchange: exchangeName,
                     routingKey: string.Empty,
                     mandatory: false,
                     basicProperties: props,
