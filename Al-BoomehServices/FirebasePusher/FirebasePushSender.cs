@@ -59,11 +59,7 @@ namespace Al_BoomehServices.FirebasePusher
                 {
                     await _devicesService.DeactivateAsync(device.InstallationId);
                 }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Push to device {FID} failed", device.InstallationId);
-                    throw new Exception(ex.Message);
-                }
+                
             }
         }
     }

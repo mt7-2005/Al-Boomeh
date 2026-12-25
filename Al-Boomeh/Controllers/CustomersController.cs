@@ -42,6 +42,22 @@ namespace Al_Boomeh.Controllers
             return Ok(customersList);
         }
 
+        [Authorize(Roles = "Admin")]
+        [HttpGet("GetCustomers", Name = "GetCustomers")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+
+        public async Task<ActionResult<List<CustomerInfoDto>>> GetCustomers([FromQuery] int pageNumber, [FromQuery] int pageSize)
+        {
+            if (pageNumber <= 0 || pageSize <= 0 || pageSize > 1000) return BadRequest("Invalid Data");
+
+            var customersList = await _customersService.GetCustomers(pageNumber, pageSize);
+            if (customersList == null || customersList.Count == 0) return NotFound("No Customers Found");
+            return Ok(customersList);
+        }
+
+
         //owner
         [HttpGet("{customerId}/orders", Name = "GetCustomerOrders")]
         [ProducesResponseType(StatusCodes.Status200OK)]

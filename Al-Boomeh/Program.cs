@@ -238,7 +238,6 @@ builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IStoreService, StoreService>();
 builder.Services.AddScoped<IVoucherService, VoucherService>();
 builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
-builder.Services.AddSingleton<IOrderPlaced, OrderPlaced>();
 builder.Services.AddSingleton<IOrderStatusChanged, OrderStatusChanged>();
 builder.Services.AddSingleton<ISendOrderConfirmation,SendOrderConfirmation>();
 builder.Services.AddHostedService<NotificationsOrderPlaced>();

@@ -1,17 +1,13 @@
 ﻿using Al_BoomehDAL.Classes;
-using Al_BoomehDAL.Models;
 using Al_BoomehServices.Interfaces;
 using Al_BoomehServices.Jobs;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
-using System.Text;
 using System.Text.Json;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace Al_BoomehServices.Consumers
 {

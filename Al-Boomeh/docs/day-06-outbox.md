@@ -107,13 +107,13 @@ The analytics was updated 3 times against a single notification to the store. Al
  AND (ReadAtUtc IS NULL OR ReadAtUtc < DATEADD(second, -30, SYSUTCDATETIME()))
  ORDER BY Id 
 
-- Before: 295 ms. With 200,000 already-sent rows, SQL Server had no index for the WHERE predicate, so it scanned the whole clustered index to find the few unsent rows.
+- Before: 303 ms. With 200,000 already-sent rows, SQL Server had no index for the WHERE predicate, so it scanned the whole clustered index to find the few unsent rows.
 
 - the count before the cleanup is 200,000 and  after 40,004
 
 - Fix: a filtered index that holds only the unsent rows, keyed by Id so ORDER BY Id .
 
-- After: 20 ms (~15× faster). The plan is now an Index Seek on the small filtered index plus a Key Lookup for the 50 rows.
+- After: 22 ms (~15× faster). The plan is now an Index Seek on the small filtered index plus a Key Lookup for the 50 rows.
 
 - Decision: Outbox rows do not take part in soft delete. The cleanup job deletes them physically.
 - A row only exists to carry an event to the broker. Once it is sent, its job is done. The real data (the order, the customer, and so on) lives in its own tables, which keep soft delete.

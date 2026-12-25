@@ -96,6 +96,25 @@ namespace Al_BoomehDAL.Classes
 
             return customers;
         }
+        public async Task<List<CustomerInfoDto>> GetCustomers(int pageNumber, int pageSize)
+        {
+            var customers=await _context.Customers
+                .Select(c=> new CustomerInfoDto
+                {
+                    id=c.Id,
+                    UserId=_context.Users.Where(u => u.CustomerId == c.Id).Select(u => u.Id.ToString()).FirstOrDefault(),
+                    FirstName =c.FirstName,
+                    LastName=c.LastName,
+                    MarketingAllowed= c.MarketingAllowed,
+                    OrderCount=_context.Orders.Count(r=>r.CustomerId==c.Id),
+                    LastOrderDateUtc=_context.Orders.Where(o=>o.CustomerId==c.Id).Max(o=>(DateTime?)o.PlacedAtUtc)
+                })
+                .OrderBy(i=>i.id)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+            return customers;
+        }
         public async Task<List<OrderInfoDTO>?> GetCustomerOrders(int customerId, int pageNumber, int pageSize)
         {
             var orderList = await _context.Orders

@@ -147,11 +147,12 @@ Our server never talks to the device directly. It sends the notification request
   ```
 ### 2.
 
-   Status: Delivered
-5:44:25 AM — connected
-5:44:25 AM — watching order 300056
-5:44:25 AM — loaded status OutForDelivery
-5:44:31 AM — order 300056 is now Delivered
+   Status: Preparing
+12:10:05 PM — connected
+12:10:05 PM — watching order 300056
+12:10:05 PM — loaded status Accepted
+12:11:01 PM — order 300056 is now Preparing
+12:11:01 PM — notification: Order update — Order 300056 is now Preparing
 
 ### 3.
 - 1. the socket , because it needs constant updates, and using push would cost a lot.

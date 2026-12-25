@@ -64,32 +64,36 @@ Before it opens a WebSocket, SignalR sends a normal HTTP `POST` request to `/hub
 
 ### 2. `WatchOrder`
 ```csharp
-public async Task WatchOrder(long orderId)
-{
+ public async Task WatchOrder(long orderId)
+ {
 
-    if (!_user.IsAuthenticated) throw new HubException("You may not watch this order.");
+     if (!_user.IsAuthenticated) throw new HubException("You may not watch this order.");
 
-    if (_user.Role == User.UserRole.Customer || _user.Role == User.UserRole.Admin)
-    {
-        var customerId = await _orderService.GetOrderOwnerId((int)orderId);
+     if (_user.Role == User.UserRole.Customer)
+     {
+         var customerId = await _orderService.GetOrderOwnerId((int)orderId);
 
-        if (customerId == null) throw new HubException("You may not watch this order.");
+         if (customerId == null) throw new HubException("You may not watch this order.");
 
-        var user = await _userService.GetUser((Guid)_user.UserId!);
+         var user = await _userService.GetUser((Guid)_user.UserId!);
 
-        if (user == null) throw new HubException("You may not watch this order.");
+         if (user == null) throw new HubException("You may not watch this order.");
 
-        if (user.CustomerId != customerId) throw new HubException("You may not watch this order.");
+         if (user.CustomerId != customerId) throw new HubException("You may not watch this order.");
 
-        await Groups.AddToGroupAsync(Context.ConnectionId, $"order-{orderId}");
+         await Groups.AddToGroupAsync(Context.ConnectionId, $"order-{orderId}");
 
-    }
-    else
-    {
-        throw new HubException("You may not watch this order.");
-    }
+     }
+     else if (_user.Role == User.UserRole.Admin)
+     {
+         await Groups.AddToGroupAsync(Context.ConnectionId, $"order-{orderId}");
 
-}
+     }
+     else
+     {
+         throw new HubException("You may not watch this order.");
+     }
+     }
 
 ```
 
@@ -118,10 +122,10 @@ public async Task WatchOrder(long orderId)
 Partner test lines: their own store is allowed, and the other store is refused.
 
 ```
-5:43:50 PM — connected
-5:43:50 PM — error: An unexpected error occurred invoking 'WatchStore' on the server. HubException: You may not watch this store.
-5:43:53 PM — watching store 42
-5:43:56 PM — error: An unexpected error occurred invoking 'WatchStore' on the server. HubException: You may not watch this store.
+2:24:22 AM — connected
+2:24:22 AM — error: An unexpected error occurred invoking 'WatchStore' on the server. HubException: You may not watch this store.
+2:24:26 AM — watching store 42
+2:24:31 AM — error: An unexpected error occurred invoking 'WatchStore' on the server. HubException: You may not watch this store.
 ```
 
 - **Own store:** `watching store 42` is allowed.
@@ -189,6 +193,10 @@ If the page loads the status first, an update can be lost between two moments: t
 
 ### 1. Before the fix
 Copy 5101 handled the moves, and the moves that reached the page were `Accepted` and `Preparing`.
+- Accepted: copy 5101, and it reached the page.
+- Preparing: copy 5101, and it reached the page.
+- OutForDelivery: copy 5102, and it did not reach the page.
+- Delivered: copy 5102, and it did not reach the page.
 
 ### 2. The backplane problem
 SignalR knows only the connections of its own copy. The page is connected to copy 5101. When copy 5102 handles an event, it sends it to its own connections, and the customer is not one of them, so the message goes nowhere and nothing fails. A backplane passes every message to every copy, so the copy that holds the connection can send it.
@@ -199,6 +207,8 @@ A work queue is one queue that many workers share. RabbitMQ gives each message t
 Here we want the opposite. The connection of a customer lives in the memory of one copy, and we do not know which copy. So every copy needs every message, and each copy checks whether it holds the connection. This needs one queue for each copy, all bound to the fanout exchange, so each queue gets its own copy of every message. If the copies shared one queue, each event would reach one copy only, and the customer would miss the updates that went to the other copy. This is the bug I saw before the fix.
 
 The difference is not the exchange type. It is the question: "should this message be handled once in total, or once in every copy?"
+
+
 
 ### 4. The queue settings
 | Setting | Value | What it does |

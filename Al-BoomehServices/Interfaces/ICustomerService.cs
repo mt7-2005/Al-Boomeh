@@ -32,5 +32,6 @@ namespace Al_BoomehServices.Interfaces
         Task<bool> DeleteCardFromCustomer(int customerId, int cardid);
         Task UpdateMarketingSittings(int customerId, UpdateMarketingSettingsDto settingsDto);
         Task<bool> IsAllowMarketingNotifications(int customerId);
+        Task<List<CustomerInfoDto>> GetCustomers(int pageNumber, int pageSize);
     }
 }

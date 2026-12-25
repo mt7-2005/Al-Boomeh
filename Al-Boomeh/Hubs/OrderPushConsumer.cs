@@ -125,10 +125,13 @@ namespace Al_Boomeh.Hubs
                             .Group($"order-{order.OrderId}")
                             .SendAsync("OrderStatusChanged", update);
 
+                        _logger.LogInformation(
+                            "Pushed OrderStatusChanged: order {OrderId} is now {Status}",
+                            order.OrderId, order.NewStatus);
+
                     }
                     catch
                     {
-                        await processedMessages.Remove(messageId, _consumerName);
                         throw;
                     }
 

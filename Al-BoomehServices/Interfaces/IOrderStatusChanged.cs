@@ -9,6 +9,6 @@ namespace Al_BoomehServices.Interfaces
 {
     public interface IOrderStatusChanged
     {
-        Task Publish(MessageDto message);
+        Task Publish(MessageDto message,string exchangeName);
     }
 }
