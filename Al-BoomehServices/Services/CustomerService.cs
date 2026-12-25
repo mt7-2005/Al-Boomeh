@@ -439,7 +439,7 @@ namespace Al_BoomehDAL.Classes
             return (roweffected > 0);
         }
 
-        public async Task UpdateMarketingSittings(int customerId, UpdateMarketingSettingsDto settingsDto)
+        public async Task UpdateMarketingSettings(int customerId, UpdateMarketingSettingsDto settingsDto)
         {
             var customer = await _context.Customers
                 .Where(c => c.Id == customerId)
