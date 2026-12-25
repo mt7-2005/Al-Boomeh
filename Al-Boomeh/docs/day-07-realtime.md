@@ -151,13 +151,10 @@ Partner test lines: their own store is allowed, and the other store is refused.
 
 ### 2. The consumer log lines for the four moves
 ```
-Status: Delivered
-6:23:05 PM — connected
-6:23:05 PM — watching order 300056
-6:23:25 PM — order 300056 is now Accepted
-6:24:20 PM — order 300056 is now Preparing
-6:24:27 PM — order 300056 is now OutForDelivery
-6:24:36 PM — order 300056 is now Delivered
+Pushed OrderStatusChanged: order 300056 is now Accepted
+Pushed OrderStatusChanged: order 300056 is now Preparing
+Pushed OrderStatusChanged: order 300056 is now OutForDelivery
+Pushed OrderStatusChanged: order 300056 is now Delivered
 ```
 
 ### 3. How the fanout exchange let me add this reaction
