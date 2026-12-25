@@ -433,7 +433,7 @@ namespace Al_Boomeh.Controllers
         }
 
         [Authorize(Roles = "Customer")]
-        [HttpPut("update-settings", Name = "UpdateMarketingSittings")]
+        [HttpPut("update-settings", Name = "UpdateMarketingSettings")]
        
         public async Task<ActionResult> UpdateMarketingSettings([FromBody] UpdateMarketingSettingsDto settingsDto)
         {
