@@ -13,8 +13,8 @@ namespace Al_BoomehDAL.Seeding.Seeders
                 .RuleFor(c => c.Phone, (f, c) => $"079{f.Random.Int(1000000, 9999999)}")
                 .RuleFor(c => c.Email, (f, c) => f.Internet.Email(c.FirstName, c.LastName).ToLower())
                 .RuleFor(c => c.DateOfBirth, f => DateOnly.FromDateTime(f.Date.Past(45, DateTime.UtcNow.AddYears(-18))))
-                .RuleFor(c => c.Gender, f => f.Random.Int(0, 1))       
-                .RuleFor(c => c.CustomerStatus, f => f.Random.WeightedRandom(new[] { 1, 0 }, new[] { 0.95f, 0.05f })) 
+                .RuleFor(c => c.Gender, f => f.Random.Int(0, 1))
+                .RuleFor(c => c.CustomerStatus, f => f.Random.WeightedRandom(new[] { 1, 0 }, new[] { 0.95f, 0.05f }))
                 .RuleFor(c => c.ImagePath, f => null)
                 .RuleFor(c => c.CreatedAtUtc, f => f.Date.Past(2))
                 .RuleFor(c => c.IsDeleted, f => false);

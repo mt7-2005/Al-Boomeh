@@ -9,11 +9,11 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace Al_BoomehDAL.Migrations
+namespace AlBoomehDAL.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260818092048_UpdateOrderAndOrderLine")]
-    partial class UpdateOrderAndOrderLine
+    [Migration("20261227170900_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -25,7 +25,7 @@ namespace Al_BoomehDAL.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Al_Boomeh.Models.Address", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.Address", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -98,7 +98,35 @@ namespace Al_BoomehDAL.Migrations
                     b.ToTable("Address", (string)null);
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.AuditTrail", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.Analytics", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("LastUpdateUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("OrderCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StoreId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalRevenue")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StoreId")
+                        .IsUnique();
+
+                    b.ToTable("Analytics");
+                });
+
+            modelBuilder.Entity("Al_BoomehDAL.Models.AuditTrail", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -136,16 +164,18 @@ namespace Al_BoomehDAL.Migrations
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("UserId")
-                        .HasColumnType("int");
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id")
                         .HasName("PK__AuditTra__3214EC07836617FB");
 
+                    b.HasIndex("UserId");
+
                     b.ToTable("AuditTrail", (string)null);
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Card", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.Card", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -186,7 +216,7 @@ namespace Al_BoomehDAL.Migrations
                     b.ToTable("Card", (string)null);
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Category", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.Category", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -217,7 +247,7 @@ namespace Al_BoomehDAL.Migrations
                     b.ToTable("Category", (string)null);
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Customer", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.Customer", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -264,16 +294,20 @@ namespace Al_BoomehDAL.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<bool>("MarketingAllowed")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Phone")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("datetime");
-
-                    b.Property<decimal>("WalletBalance")
-                        .HasColumnType("decimal(18, 2)");
 
                     b.HasKey("Id")
                         .HasName("PK__Customer__3214EC07F0C14B3B");
@@ -284,7 +318,7 @@ namespace Al_BoomehDAL.Migrations
                     b.ToTable("Customer", (string)null);
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.CustomerCard", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.CustomerCard", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -320,7 +354,7 @@ namespace Al_BoomehDAL.Migrations
                     b.ToTable("CustomerCards");
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.CustomerIssue", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.CustomerIssue", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -356,7 +390,7 @@ namespace Al_BoomehDAL.Migrations
                     b.ToTable("CustomerIssue", (string)null);
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Driver", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.Driver", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -403,7 +437,7 @@ namespace Al_BoomehDAL.Migrations
                     b.ToTable("Driver", (string)null);
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.DriverIssue", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.DriverIssue", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -439,49 +473,7 @@ namespace Al_BoomehDAL.Migrations
                     b.ToTable("DriverIssue", (string)null);
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Extra", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("DeletedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("ExtraName")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsMandatory")
-                        .HasColumnType("bit");
-
-                    b.Property<decimal?>("Price")
-                        .HasColumnType("decimal(18, 2)");
-
-                    b.Property<int>("ProductId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("UpdatedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("Id")
-                        .HasName("PK__Extra__3214EC0765864E9F");
-
-                    b.HasIndex("ProductId");
-
-                    b.ToTable("Extra", (string)null);
-                });
-
-            modelBuilder.Entity("Al_Boomeh.Models.FavStore", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.FavStore", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -519,7 +511,7 @@ namespace Al_BoomehDAL.Migrations
                     b.ToTable("FavStore", (string)null);
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Issue", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.Issue", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -553,7 +545,7 @@ namespace Al_BoomehDAL.Migrations
                     b.ToTable("Issue", (string)null);
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Order", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.Order", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -605,6 +597,10 @@ namespace Al_BoomehDAL.Migrations
                     b.Property<int>("EstimatedPreparingTime")
                         .HasColumnType("int");
 
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -621,8 +617,11 @@ namespace Al_BoomehDAL.Migrations
                     b.Property<int>("OrderType")
                         .HasColumnType("int");
 
-                    b.Property<int>("PaymentMethod")
+                    b.Property<int?>("PaymentMethod")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("PlacedAtUtc")
+                        .HasColumnType("datetime2");
 
                     b.Property<decimal?>("ServiceFees")
                         .HasColumnType("decimal(18, 2)");
@@ -638,7 +637,7 @@ namespace Al_BoomehDAL.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<decimal>("SubTotal")
+                    b.Property<decimal?>("SubTotal")
                         .HasColumnType("decimal(18, 2)");
 
                     b.Property<decimal?>("Tax")
@@ -647,7 +646,7 @@ namespace Al_BoomehDAL.Migrations
                     b.Property<decimal?>("Tips")
                         .HasColumnType("decimal(18, 2)");
 
-                    b.Property<decimal>("TotalAmount")
+                    b.Property<decimal?>("TotalAmount")
                         .HasColumnType("decimal(18, 2)");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
@@ -666,6 +665,9 @@ namespace Al_BoomehDAL.Migrations
 
                     b.HasIndex("DriverId");
 
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique();
+
                     b.HasIndex("StoreId");
 
                     b.HasIndex("VoucherId");
@@ -674,15 +676,10 @@ namespace Al_BoomehDAL.Migrations
                         .IsUnique()
                         .HasFilter("[OrderCode] IS NOT NULL");
 
-                    b.ToTable("Order", null, t =>
-                        {
-                            t.HasTrigger("trg_Order_GenerateOrderCode");
-                        });
-
-                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                    b.ToTable("Order", (string)null);
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.OrderFeedback", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.OrderFeedback", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -727,7 +724,7 @@ namespace Al_BoomehDAL.Migrations
                     b.ToTable("OrderFeedback", (string)null);
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.OrderLine", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.OrderLine", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -748,7 +745,10 @@ namespace Al_BoomehDAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal?>("ExtraPrice")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(18, 2)");
+
+                    b.Property<bool>("IsCart")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -762,7 +762,7 @@ namespace Al_BoomehDAL.Migrations
                         .HasColumnName("OrderID");
 
                     b.Property<decimal>("Price")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(18, 2)");
 
                     b.Property<int>("ProductId")
                         .HasColumnType("int")
@@ -791,7 +791,7 @@ namespace Al_BoomehDAL.Migrations
                     b.ToTable("OrderLine", (string)null);
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.OrderStatusHistory", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.OrderStatusHistory", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -829,7 +829,114 @@ namespace Al_BoomehDAL.Migrations
                     b.ToTable("OrderStatusHistory", (string)null);
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Product", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.OtpCode", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AttemptsUsed")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(6)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsUsed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("OtpCode", (string)null);
+                });
+
+            modelBuilder.Entity("Al_BoomehDAL.Models.OutBoxMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EventName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("FailedCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LastErrorMessage")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ReadAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("SentAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_OutboxMessages_Pending")
+                        .HasFilter("[SentAtUtc] IS NULL");
+
+                    b.ToTable("OutboxMessages");
+                });
+
+            modelBuilder.Entity("Al_BoomehDAL.Models.ProcessedMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Consumer")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MessageId", "Consumer")
+                        .IsUnique();
+
+                    b.ToTable("ProcessedMessages");
+                });
+
+            modelBuilder.Entity("Al_BoomehDAL.Models.Product", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -896,7 +1003,129 @@ namespace Al_BoomehDAL.Migrations
                     b.ToTable("Product", (string)null);
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Store", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.ProductOption", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ExtraName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsMandatory")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal?>("Price")
+                        .HasColumnType("decimal(18, 2)");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id")
+                        .HasName("PK__Extra__3214EC0765864E9F");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("Extra", (string)null);
+                });
+
+            modelBuilder.Entity("Al_BoomehDAL.Models.PushDevice", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("InstallationId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastSeenAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Platform")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InstallationId")
+                        .IsUnique();
+
+                    b.ToTable("PushDevices");
+                });
+
+            modelBuilder.Entity("Al_BoomehDAL.Models.RefreshToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("RefreshTokenRevokedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RefreshTokens");
+                });
+
+            modelBuilder.Entity("Al_BoomehDAL.Models.Store", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -914,6 +1143,9 @@ namespace Al_BoomehDAL.Migrations
 
                     b.Property<DateTime?>("DeletedAtUtc")
                         .HasColumnType("datetime2");
+
+                    b.Property<int>("EstimatedPreparingTime")
+                        .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -941,6 +1173,9 @@ namespace Al_BoomehDAL.Migrations
                         .HasColumnType("int")
                         .HasDefaultValue(1);
 
+                    b.Property<decimal?>("Tax")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("datetime2");
 
@@ -950,7 +1185,7 @@ namespace Al_BoomehDAL.Migrations
                     b.ToTable("Store", (string)null);
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.StoreIssue", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.StoreIssue", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -986,7 +1221,90 @@ namespace Al_BoomehDAL.Migrations
                     b.ToTable("StoreIssue", (string)null);
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Voucher", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.User", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("CustomerId")
+                        .HasColumnType("int")
+                        .HasColumnName("CustomerID");
+
+                    b.Property<DateTime?>("DeletedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Password")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("PasswordSalt")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("StoreId")
+                        .HasColumnType("int")
+                        .HasColumnName("StoreID");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId")
+                        .IsUnique()
+                        .HasFilter("[CustomerID] IS NOT NULL");
+
+                    b.HasIndex("Email")
+                        .IsUnique()
+                        .HasFilter("[Email] IS NOT NULL");
+
+                    b.HasIndex("StoreId");
+
+                    b.ToTable("Users", (string)null);
+                });
+
+            modelBuilder.Entity("Al_BoomehDAL.Models.UserConnection", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ConnectionId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CopyName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("LastSeenAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("UserConnections");
+                });
+
+            modelBuilder.Entity("Al_BoomehDAL.Models.Voucher", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1041,28 +1359,87 @@ namespace Al_BoomehDAL.Migrations
                     b.ToTable("Voucher", (string)null);
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Address", b =>
+            modelBuilder.Entity("DailyReport", b =>
                 {
-                    b.HasOne("Al_Boomeh.Models.Customer", "Customer")
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsSent")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("OrderCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("ReportDateUtc")
+                        .HasColumnType("date");
+
+                    b.Property<int>("StoreId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalRevenue")
+                        .HasColumnType("decimal(18, 2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("StoreId", "ReportDateUtc")
+                        .IsUnique();
+
+                    b.ToTable("DailyReports");
+                });
+
+            modelBuilder.Entity("Al_BoomehDAL.Models.Address", b =>
+                {
+                    b.HasOne("Al_BoomehDAL.Models.Customer", "Customer")
                         .WithMany("Addresses")
                         .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_Address_Customer");
 
                     b.Navigation("Customer");
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.CustomerCard", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.Analytics", b =>
                 {
-                    b.HasOne("Al_Boomeh.Models.Card", "Card")
+                    b.HasOne("Al_BoomehDAL.Models.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Store");
+                });
+
+            modelBuilder.Entity("Al_BoomehDAL.Models.AuditTrail", b =>
+                {
+                    b.HasOne("Al_BoomehDAL.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Al_BoomehDAL.Models.CustomerCard", b =>
+                {
+                    b.HasOne("Al_BoomehDAL.Models.Card", "Card")
                         .WithMany("CustomerCards")
                         .HasForeignKey("CardId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_CustomerCards_Card");
 
-                    b.HasOne("Al_Boomeh.Models.Customer", "Customer")
+                    b.HasOne("Al_BoomehDAL.Models.Customer", "Customer")
                         .WithMany("CustomerCards")
                         .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_CustomerCards_Customer");
 
@@ -1071,17 +1448,19 @@ namespace Al_BoomehDAL.Migrations
                     b.Navigation("Customer");
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.CustomerIssue", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.CustomerIssue", b =>
                 {
-                    b.HasOne("Al_Boomeh.Models.Customer", "Customer")
+                    b.HasOne("Al_BoomehDAL.Models.Customer", "Customer")
                         .WithMany("CustomerIssues")
                         .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_CustomerIssue_Customer");
 
-                    b.HasOne("Al_Boomeh.Models.Issue", "Issue")
+                    b.HasOne("Al_BoomehDAL.Models.Issue", "Issue")
                         .WithMany("CustomerIssues")
                         .HasForeignKey("IssueId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_CustomerIssue_Issue");
 
@@ -1090,17 +1469,19 @@ namespace Al_BoomehDAL.Migrations
                     b.Navigation("Issue");
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.DriverIssue", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.DriverIssue", b =>
                 {
-                    b.HasOne("Al_Boomeh.Models.Driver", "Driver")
+                    b.HasOne("Al_BoomehDAL.Models.Driver", "Driver")
                         .WithMany("DriverIssues")
                         .HasForeignKey("DriverId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_DriverIssue_Driver");
 
-                    b.HasOne("Al_Boomeh.Models.Issue", "Issue")
+                    b.HasOne("Al_BoomehDAL.Models.Issue", "Issue")
                         .WithMany("DriverIssues")
                         .HasForeignKey("IssueId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_DriverIssue_Issue");
 
@@ -1109,28 +1490,19 @@ namespace Al_BoomehDAL.Migrations
                     b.Navigation("Issue");
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Extra", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.FavStore", b =>
                 {
-                    b.HasOne("Al_Boomeh.Models.Product", "Product")
-                        .WithMany("Extras")
-                        .HasForeignKey("ProductId")
-                        .IsRequired()
-                        .HasConstraintName("FK_Extra_Product");
-
-                    b.Navigation("Product");
-                });
-
-            modelBuilder.Entity("Al_Boomeh.Models.FavStore", b =>
-                {
-                    b.HasOne("Al_Boomeh.Models.Customer", "Customer")
+                    b.HasOne("Al_BoomehDAL.Models.Customer", "Customer")
                         .WithMany("FavStores")
                         .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_FavStore_Customer");
 
-                    b.HasOne("Al_Boomeh.Models.Store", "Store")
+                    b.HasOne("Al_BoomehDAL.Models.Store", "Store")
                         .WithMany("FavStores")
                         .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_FavStore_Store");
 
@@ -1139,31 +1511,33 @@ namespace Al_BoomehDAL.Migrations
                     b.Navigation("Store");
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Order", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.Order", b =>
                 {
-                    b.HasOne("Al_Boomeh.Models.Address", "Address")
+                    b.HasOne("Al_BoomehDAL.Models.Address", "Address")
                         .WithMany("Orders")
                         .HasForeignKey("AddressId")
                         .HasConstraintName("FK_Order_Address");
 
-                    b.HasOne("Al_Boomeh.Models.Customer", "Customer")
+                    b.HasOne("Al_BoomehDAL.Models.Customer", "Customer")
                         .WithMany("Orders")
                         .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_Order_Customer");
 
-                    b.HasOne("Al_Boomeh.Models.Driver", "Driver")
+                    b.HasOne("Al_BoomehDAL.Models.Driver", "Driver")
                         .WithMany("Orders")
                         .HasForeignKey("DriverId")
                         .HasConstraintName("FK_Order_Driver");
 
-                    b.HasOne("Al_Boomeh.Models.Store", "Store")
+                    b.HasOne("Al_BoomehDAL.Models.Store", "Store")
                         .WithMany("Orders")
                         .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_Order_Store");
 
-                    b.HasOne("Al_Boomeh.Models.Voucher", "Voucher")
+                    b.HasOne("Al_BoomehDAL.Models.Voucher", "Voucher")
                         .WithMany("Orders")
                         .HasForeignKey("VoucherId")
                         .HasConstraintName("FK_Order_Voucher");
@@ -1179,17 +1553,19 @@ namespace Al_BoomehDAL.Migrations
                     b.Navigation("Voucher");
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.OrderFeedback", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.OrderFeedback", b =>
                 {
-                    b.HasOne("Al_Boomeh.Models.Customer", "Customer")
+                    b.HasOne("Al_BoomehDAL.Models.Customer", "Customer")
                         .WithMany("OrderFeedbacks")
                         .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_OrderFeedback_Customer");
 
-                    b.HasOne("Al_Boomeh.Models.Order", "Order")
+                    b.HasOne("Al_BoomehDAL.Models.Order", "Order")
                         .WithMany("OrderFeedbacks")
                         .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_OrderFeedback_Order");
 
@@ -1198,17 +1574,19 @@ namespace Al_BoomehDAL.Migrations
                     b.Navigation("Order");
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.OrderLine", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.OrderLine", b =>
                 {
-                    b.HasOne("Al_Boomeh.Models.Order", "Order")
+                    b.HasOne("Al_BoomehDAL.Models.Order", "Order")
                         .WithMany("OrderLines")
                         .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_OrderLine_Order");
 
-                    b.HasOne("Al_Boomeh.Models.Product", "Product")
+                    b.HasOne("Al_BoomehDAL.Models.Product", "Product")
                         .WithMany("OrderLines")
                         .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_OrderLine_Product");
 
@@ -1217,28 +1595,31 @@ namespace Al_BoomehDAL.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.OrderStatusHistory", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.OrderStatusHistory", b =>
                 {
-                    b.HasOne("Al_Boomeh.Models.Order", "Order")
+                    b.HasOne("Al_BoomehDAL.Models.Order", "Order")
                         .WithMany("OrderStatusHistories")
                         .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_OrderStatusHistory_Order");
 
                     b.Navigation("Order");
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Product", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.Product", b =>
                 {
-                    b.HasOne("Al_Boomeh.Models.Category", "Category")
+                    b.HasOne("Al_BoomehDAL.Models.Category", "Category")
                         .WithMany("Products")
                         .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_Product_Category");
 
-                    b.HasOne("Al_Boomeh.Models.Store", "Store")
+                    b.HasOne("Al_BoomehDAL.Models.Store", "Store")
                         .WithMany("Products")
                         .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_Product_Store");
 
@@ -1247,17 +1628,42 @@ namespace Al_BoomehDAL.Migrations
                     b.Navigation("Store");
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.StoreIssue", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.ProductOption", b =>
                 {
-                    b.HasOne("Al_Boomeh.Models.Issue", "Issue")
+                    b.HasOne("Al_BoomehDAL.Models.Product", "Product")
+                        .WithMany("Extras")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_Extra_Product");
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("Al_BoomehDAL.Models.RefreshToken", b =>
+                {
+                    b.HasOne("Al_BoomehDAL.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Al_BoomehDAL.Models.StoreIssue", b =>
+                {
+                    b.HasOne("Al_BoomehDAL.Models.Issue", "Issue")
                         .WithMany("StoreIssues")
                         .HasForeignKey("IssueId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_StoreIssue_Issue");
 
-                    b.HasOne("Al_Boomeh.Models.Store", "Store")
+                    b.HasOne("Al_BoomehDAL.Models.Store", "Store")
                         .WithMany("StoreIssues")
                         .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_StoreIssue_Store");
 
@@ -1266,33 +1672,64 @@ namespace Al_BoomehDAL.Migrations
                     b.Navigation("Store");
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Voucher", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.User", b =>
                 {
-                    b.HasOne("Al_Boomeh.Models.Customer", "Customer")
+                    b.HasOne("Al_BoomehDAL.Models.Customer", "Customer")
+                        .WithOne()
+                        .HasForeignKey("Al_BoomehDAL.Models.User", "CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_User_Customer");
+
+                    b.HasOne("Al_BoomehDAL.Models.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_User_Store");
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Store");
+                });
+
+            modelBuilder.Entity("Al_BoomehDAL.Models.Voucher", b =>
+                {
+                    b.HasOne("Al_BoomehDAL.Models.Customer", "Customer")
                         .WithMany("Vouchers")
                         .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_Voucher_Customer");
 
                     b.Navigation("Customer");
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Address", b =>
+            modelBuilder.Entity("DailyReport", b =>
+                {
+                    b.HasOne("Al_BoomehDAL.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("Al_BoomehDAL.Models.Address", b =>
                 {
                     b.Navigation("Orders");
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Card", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.Card", b =>
                 {
                     b.Navigation("CustomerCards");
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Category", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.Category", b =>
                 {
                     b.Navigation("Products");
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Customer", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.Customer", b =>
                 {
                     b.Navigation("Addresses");
 
@@ -1309,14 +1746,14 @@ namespace Al_BoomehDAL.Migrations
                     b.Navigation("Vouchers");
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Driver", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.Driver", b =>
                 {
                     b.Navigation("DriverIssues");
 
                     b.Navigation("Orders");
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Issue", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.Issue", b =>
                 {
                     b.Navigation("CustomerIssues");
 
@@ -1325,7 +1762,7 @@ namespace Al_BoomehDAL.Migrations
                     b.Navigation("StoreIssues");
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Order", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.Order", b =>
                 {
                     b.Navigation("OrderFeedbacks");
 
@@ -1334,14 +1771,14 @@ namespace Al_BoomehDAL.Migrations
                     b.Navigation("OrderStatusHistories");
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Product", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.Product", b =>
                 {
                     b.Navigation("Extras");
 
                     b.Navigation("OrderLines");
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Store", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.Store", b =>
                 {
                     b.Navigation("FavStores");
 
@@ -1352,7 +1789,7 @@ namespace Al_BoomehDAL.Migrations
                     b.Navigation("StoreIssues");
                 });
 
-            modelBuilder.Entity("Al_Boomeh.Models.Voucher", b =>
+            modelBuilder.Entity("Al_BoomehDAL.Models.Voucher", b =>
                 {
                     b.Navigation("Orders");
                 });

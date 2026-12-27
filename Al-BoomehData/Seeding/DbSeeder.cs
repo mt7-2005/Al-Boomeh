@@ -131,6 +131,9 @@ namespace Al_BoomehDAL.Seeding
             table.Columns.Add("CustomerStatus", typeof(int));
             table.Columns.Add("Gender", typeof(int));
             table.Columns.Add("ImagePath", typeof(string));
+            table.Columns.Add("TimeZoneId", typeof(string));
+            table.Columns.Add("MarketingAllowed", typeof(bool));
+            table.Columns.Add("IsDeleted", typeof(bool));
             table.Columns.Add("CreatedAtUtc", typeof(DateTime));
             return table;
         }
@@ -149,6 +152,9 @@ namespace Al_BoomehDAL.Seeding
                 row["Gender"] = customer.Gender;
                 row["CustomerStatus"] = customer.CustomerStatus;
                 row["CreatedAtUtc"] = customer.CreatedAtUtc;
+                row["MarketingAllowed"] = false;
+                row["TimeZoneId"] = "Asia/Amman";
+                row["IsDeleted"] = false;
                 table.Rows.Add(row);
             }
             return table;
@@ -168,7 +174,9 @@ namespace Al_BoomehDAL.Seeding
             table.Columns.Add("BuildNum", typeof(int));
             table.Columns.Add("CustomerID", typeof(int));
             table.Columns.Add("CreatedAtUtc", typeof(DateTime));
-         
+            table.Columns.Add("IsDeleted", typeof(bool));
+
+
             return table;
         }
         private DataTable ConvertAddressesToDataTable(List<Address> addresses)
@@ -189,6 +197,7 @@ namespace Al_BoomehDAL.Seeding
                 row["HomeNum"] = address.HomeNum ?? (object)DBNull.Value;
                 row["CustomerID"] = address.CustomerId;
                 row["CreatedAtUtc"] = address.CreatedAtUtc;
+                row["IsDeleted"] = false;
                 table.Rows.Add(row);
             }
             return table;
@@ -263,10 +272,10 @@ namespace Al_BoomehDAL.Seeding
             Console.WriteLine("Wiping existing data...");
             var sw = Stopwatch.StartNew();
 
-            await _context.Database.ExecuteSqlRawAsync("DELETE FROM OrderStatusHistory");
-            await _context.Database.ExecuteSqlRawAsync("DELETE FROM OrderLine");
-            await _context.Database.ExecuteSqlRawAsync("DELETE FROM [Order]");
-            await _context.Database.ExecuteSqlRawAsync("DELETE FROM Address");
+            //await _context.Database.ExecuteSqlRawAsync("DELETE FROM OrderStatusHistory");
+            //await _context.Database.ExecuteSqlRawAsync("DELETE FROM OrderLine");
+            //await _context.Database.ExecuteSqlRawAsync("DELETE FROM [Order]");
+            //await _context.Database.ExecuteSqlRawAsync("DELETE FROM Address");
             await _context.Database.ExecuteSqlRawAsync("DELETE FROM Product");
             await _context.Database.ExecuteSqlRawAsync("DELETE FROM Users");   
 
@@ -514,7 +523,9 @@ namespace Al_BoomehDAL.Seeding
             var bulkConfig = new BulkConfig
             {
                 BatchSize = batchSize,
-                SetOutputIdentity = false
+                SetOutputIdentity = false,
+                BulkCopyTimeout = 300
+
             };
 
             await _context.BulkInsertAsync(entities,bulkConfig);
@@ -569,6 +580,7 @@ namespace Al_BoomehDAL.Seeding
             table.Columns.Add("OrderID", typeof(int));
             table.Columns.Add("CreatedAtUtc", typeof(DateTime));
             table.Columns.Add("IsDeleted", typeof(bool));
+            table.Columns.Add("IsCart", typeof(bool));
 
             return table;
         }
@@ -589,7 +601,7 @@ namespace Al_BoomehDAL.Seeding
                 row["OrderID"] = line.OrderId;
                 row["CreatedAtUtc"] = line.CreatedAtUtc;
                 row["IsDeleted"] = line.IsDeleted;
-
+                row["IsCart"] = line.IsCart;
                 table.Rows.Add(row);
             }
 
