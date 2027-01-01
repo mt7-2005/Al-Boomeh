@@ -25,51 +25,51 @@ namespace Al_BoomehAPI.BackgroundServices
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-        //    while (!stoppingToken.IsCancellationRequested)
-        //    {
-        //        try
-        //        {
-        //            using (var scope = _scopeFactory.CreateScope())
-        //            {
-        //                var outBoxService = scope.ServiceProvider.GetRequiredService<IOutBoxMessageService>();
-        //                var publisherStatusChanged = scope.ServiceProvider.GetRequiredService<IOrderStatusChanged>();
+            while (!stoppingToken.IsCancellationRequested)
+            {
+                try
+                {
+                    using (var scope = _scopeFactory.CreateScope())
+                    {
+                        var outBoxService = scope.ServiceProvider.GetRequiredService<IOutBoxMessageService>();
+                        var publisherStatusChanged = scope.ServiceProvider.GetRequiredService<IOrderStatusChanged>();
 
-        //                var messages = await outBoxService.GetUnSentMessages();
+                        var messages = await outBoxService.GetUnSentMessages();
 
 
-        //                foreach (var message in messages!)
-        //                {
+                        foreach (var message in messages!)
+                        {
 
-        //                    try
-        //                    {
+                            try
+                            {
 
-        //                        if (message.Event == "OrderStatusChanged")
-        //                        {
-        //                            await publisherStatusChanged.Publish(message, "order-status-changed");
+                                if (message.Event == "OrderStatusChanged")
+                                {
+                                    await publisherStatusChanged.Publish(message, "order-status-changed");
 
-        //                        }
-        //                        else
-        //                        {
-        //                            await publisherStatusChanged.Publish(message, "order-placed");
+                                }
+                                else
+                                {
+                                    await publisherStatusChanged.Publish(message, "order-placed");
 
-        //                        }
-        //                        await outBoxService.MarkMessageAsSent(message.Id);
-        //                    }
-        //                    catch (Exception ex)
-        //                    {
-        //                        await outBoxService.UpdateErrorCount(message.Id, ex.Message);
-        //                        _logger.LogWarning(ex, "Failed to publish outbox {Id}", message.Id);
-        //                    }
-        //                }
-        //            }
-        //        }
-        //        catch (Exception ex)
-        //        {
-        //            _logger.LogError(ex, "The outbox relay failed to send a batch.");
-        //        }
+                                }
+                                await outBoxService.MarkMessageAsSent(message.Id);
+                            }
+                            catch (Exception ex)
+                            {
+                                await outBoxService.UpdateErrorCount(message.Id, ex.Message);
+                                _logger.LogWarning(ex, "Failed to publish outbox {Id}", message.Id);
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "The outbox relay failed to send a batch.");
+                }
 
-        //        await Task.Delay(TimeSpan.FromMilliseconds(500), stoppingToken);
-          //  }
+                await Task.Delay(TimeSpan.FromMilliseconds(500), stoppingToken);
+            }
         }
     }
 }

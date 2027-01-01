@@ -272,10 +272,10 @@ namespace Al_BoomehDAL.Seeding
             Console.WriteLine("Wiping existing data...");
             var sw = Stopwatch.StartNew();
 
-            //await _context.Database.ExecuteSqlRawAsync("DELETE FROM OrderStatusHistory");
-            //await _context.Database.ExecuteSqlRawAsync("DELETE FROM OrderLine");
-            //await _context.Database.ExecuteSqlRawAsync("DELETE FROM [Order]");
-            //await _context.Database.ExecuteSqlRawAsync("DELETE FROM Address");
+            await _context.Database.ExecuteSqlRawAsync("DELETE FROM OrderStatusHistory");
+            await _context.Database.ExecuteSqlRawAsync("DELETE FROM OrderLine");
+            await _context.Database.ExecuteSqlRawAsync("DELETE FROM [Order]");
+            await _context.Database.ExecuteSqlRawAsync("DELETE FROM Address");
             await _context.Database.ExecuteSqlRawAsync("DELETE FROM Product");
             await _context.Database.ExecuteSqlRawAsync("DELETE FROM Users");   
 
